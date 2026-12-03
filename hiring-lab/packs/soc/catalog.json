@@ -1,0 +1,2123 @@
+[
+  {
+    "id": 1,
+    "slug": "authentication-incident-timeline",
+    "title": "Authentication Incident Timeline",
+    "pitch": "Correla gli esiti di autenticazione in una finestra configurabile e restituisce una cronologia con il numero di sorgenti e account distinti.",
+    "role": "SOC Analyst",
+    "function": "authentication_timeline",
+    "sample": {
+      "window_seconds": 300,
+      "min_failures": 3,
+      "events": [
+        {
+          "id": "A05",
+          "time": "2026-03-10T09:05:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "success"
+        },
+        {
+          "id": "A03",
+          "time": "2026-03-10T09:03:00Z",
+          "account": "lab.beta",
+          "source": "192.0.2.21",
+          "outcome": "failure"
+        },
+        {
+          "id": "A02",
+          "time": "2026-03-10T09:02:00Z",
+          "account": "lab.alfa",
+          "source": "198.51.100.10",
+          "outcome": "failure"
+        },
+        {
+          "id": "A01",
+          "time": "2026-03-10T09:00:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "failure"
+        },
+        {
+          "id": "A04",
+          "time": "2026-03-10T09:04:00Z",
+          "account": "lab.gamma",
+          "source": "203.0.113.8",
+          "outcome": "failure"
+        }
+      ]
+    },
+    "expected": {
+      "window_seconds": 300,
+      "min_failures": 3,
+      "successes_reviewed": 1,
+      "correlations": [
+        {
+          "success_id": "A05",
+          "success_time": "2026-03-10T09:05:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "first_failure_time": "2026-03-10T09:00:00Z",
+          "failure_ids": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "distinct_failure_sources": 2,
+          "distinct_failure_accounts": 2
+        }
+      ],
+      "observed": "preceding_failures_share_account_or_source",
+      "compromise_assessment": "undetermined_from_authentication_events"
+    },
+    "edge": {
+      "window_seconds": 60,
+      "min_failures": 2,
+      "events": [
+        {
+          "id": "B03",
+          "time": "2026-03-10T09:06:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "success"
+        },
+        {
+          "id": "B01",
+          "time": "2026-03-10T09:04:59Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "failure"
+        },
+        {
+          "id": "B02",
+          "time": "2026-03-10T09:05:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "failure"
+        },
+        {
+          "id": "B04",
+          "time": "2026-03-10T09:06:00Z",
+          "account": "lab.alfa",
+          "source": "192.0.2.21",
+          "outcome": "failure"
+        }
+      ]
+    },
+    "edge_expected": {
+      "window_seconds": 60,
+      "min_failures": 2,
+      "successes_reviewed": 1,
+      "correlations": [],
+      "observed": "no_success_met_threshold",
+      "compromise_assessment": "undetermined_from_authentication_events"
+    },
+    "focus": "Una sorgente condivisa da più utenti può generare correlazioni legittime e la stessa marca temporale non permette di stabilire quale evento sia avvenuto per primo."
+  },
+  {
+    "id": 2,
+    "slug": "dormant-account-review",
+    "title": "Dormant Account Review",
+    "pitch": "Confronta l’ultima attività degli account abilitati con una soglia e restituisce le identità da verificare.",
+    "role": "IAM Analyst",
+    "function": "find_dormant_accounts",
+    "sample": {
+      "as_of": "2026-03-10",
+      "inactive_days": 30,
+      "accounts": [
+        {
+          "account": "service-export",
+          "enabled": true,
+          "last_seen": "2026-02-08"
+        },
+        {
+          "account": "ephemeral-build",
+          "enabled": true,
+          "last_seen": "2026-03-08"
+        },
+        {
+          "account": "legacy-test",
+          "enabled": false,
+          "last_seen": "2025-12-01"
+        }
+      ]
+    },
+    "expected": {
+      "as_of": "2026-03-10",
+      "inactive_days": 30,
+      "review": [
+        {
+          "account": "service-export",
+          "age_days": 30,
+          "reason": "inactivity_threshold_met"
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-03-10",
+      "inactive_days": 30,
+      "accounts": [
+        {
+          "account": "service-new",
+          "enabled": true
+        },
+        {
+          "account": "service-import",
+          "enabled": true,
+          "last_seen": "2026-03-11"
+        }
+      ]
+    },
+    "edge_expected": {
+      "as_of": "2026-03-10",
+      "inactive_days": 30,
+      "review": [
+        {
+          "account": "service-import",
+          "age_days": -1,
+          "reason": "future_activity_date"
+        },
+        {
+          "account": "service-new",
+          "age_days": null,
+          "reason": "activity_unknown"
+        }
+      ]
+    },
+    "focus": "Per motivare una disattivazione serve copertura sulle autenticazioni della sorgente, soprattutto per gli account di servizio usati a intervalli irregolari."
+  },
+  {
+    "id": 3,
+    "slug": "mail-authentication-review",
+    "title": "Mail Authentication Review",
+    "pitch": "Confronta i risultati di autenticazione registrati dal gateway con il dominio mittente e restituisce l’esito dell’allineamento esatto.",
+    "role": "Email Security Analyst",
+    "function": "review_mail_authentication",
+    "sample": {
+      "from_domain": "Billing.Example.Test.",
+      "spf": {
+        "result": "pass",
+        "domain": "bounce.example.test"
+      },
+      "dkim": {
+        "result": "pass",
+        "domain": "billing.example.test"
+      },
+      "dmarc": "pass"
+    },
+    "expected": {
+      "from_domain": "billing.example.test",
+      "spf": "unaligned_pass",
+      "dkim": "aligned_pass",
+      "gateway_dmarc": "pass",
+      "review": "aligned_authentication_observed"
+    },
+    "edge": {
+      "from_domain": "office.example.test",
+      "spf": {
+        "result": "fail",
+        "domain": "office.example.test"
+      },
+      "dmarc": "fail"
+    },
+    "edge_expected": {
+      "from_domain": "office.example.test",
+      "spf": "no_pass_recorded",
+      "dkim": "unknown",
+      "gateway_dmarc": "fail",
+      "review": "incomplete_authentication_evidence"
+    },
+    "focus": "Il controllo usa un solo esito DKIM e l’allineamento esatto, quindi i gateway con modalità rilassata possono produrre risultati diversi."
+  },
+  {
+    "id": 4,
+    "slug": "process-lineage-review",
+    "title": "Process Lineage Review",
+    "pitch": "Confronta le immagini dei processi padre e figlio con le coppie sotto osservazione e restituisce corrispondenze e riferimenti mancanti.",
+    "role": "Endpoint Detection Analyst",
+    "function": "review_process_lineage",
+    "sample": {
+      "rules": [
+        {
+          "id": "PROC-01",
+          "parent": "office-viewer.exe",
+          "child": "console.exe"
+        }
+      ],
+      "processes": [
+        {
+          "host": "desk-lab-02",
+          "pid": 320,
+          "parent_pid": 245,
+          "image": "C:\\Lab\\Console.exe"
+        },
+        {
+          "host": "desk-lab-02",
+          "pid": 245,
+          "parent_pid": 0,
+          "image": "C:\\Lab\\Office-Viewer.exe"
+        },
+        {
+          "host": "desk-lab-02",
+          "pid": 330,
+          "parent_pid": 245,
+          "image": "C:\\Lab\\Preview.exe"
+        }
+      ]
+    },
+    "expected": {
+      "findings": [
+        {
+          "rule_id": "PROC-01",
+          "host": "desk-lab-02",
+          "parent_pid": 245,
+          "pid": 320,
+          "parent_image": "office-viewer.exe",
+          "child_image": "console.exe"
+        }
+      ],
+      "unresolved_parents": []
+    },
+    "edge": {
+      "rules": [
+        {
+          "id": "PROC-01",
+          "parent": "office-viewer.exe",
+          "child": "console.exe"
+        }
+      ],
+      "processes": [
+        {
+          "host": "desk-lab-03",
+          "pid": 320,
+          "parent_pid": 245,
+          "image": "console.exe"
+        },
+        {
+          "host": "desk-lab-04",
+          "pid": 245,
+          "parent_pid": 0,
+          "image": "office-viewer.exe"
+        }
+      ]
+    },
+    "edge_expected": {
+      "findings": [],
+      "unresolved_parents": [
+        {
+          "host": "desk-lab-03",
+          "pid": 320,
+          "parent_pid": 245
+        }
+      ]
+    },
+    "focus": "Una fotografia dei processi può perdere i padri già terminati e il solo nome dell’immagine non distingue binari omonimi."
+  },
+  {
+    "id": 5,
+    "slug": "dns-error-summary",
+    "title": "DNS Error Summary",
+    "pitch": "Raggruppa le risposte DNS per client e restituisce i client che superano le soglie di volume e frequenza NXDOMAIN.",
+    "role": "Network Security Analyst",
+    "function": "summarize_dns_errors",
+    "sample": {
+      "min_queries": 3,
+      "nxdomain_percent": 50,
+      "queries": [
+        {
+          "client": "192.0.2.17",
+          "name": "old-cache.example.test",
+          "rcode": "NXDOMAIN"
+        },
+        {
+          "client": "192.0.2.17",
+          "name": "OLD-CACHE.example.test.",
+          "rcode": "NXDOMAIN"
+        },
+        {
+          "client": "192.0.2.17",
+          "name": "api.example.test",
+          "rcode": "NOERROR"
+        },
+        {
+          "client": "192.0.2.19",
+          "name": "old-cache.example.test",
+          "rcode": "NXDOMAIN"
+        }
+      ]
+    },
+    "expected": {
+      "clients_reviewed": 2,
+      "findings": [
+        {
+          "client": "192.0.2.17",
+          "queries": 3,
+          "nxdomain": 2,
+          "nxdomain_percent": 66.67,
+          "distinct_failed_names": 1
+        }
+      ]
+    },
+    "edge": {
+      "min_queries": 2,
+      "nxdomain_percent": 50,
+      "queries": [
+        {
+          "client": "192.0.2.17",
+          "name": "renamed.example.test",
+          "rcode": "nxdomain"
+        },
+        {
+          "client": "192.0.2.17",
+          "name": "api.example.test",
+          "rcode": "SERVFAIL"
+        }
+      ]
+    },
+    "edge_expected": {
+      "clients_reviewed": 1,
+      "findings": [
+        {
+          "client": "192.0.2.17",
+          "queries": 2,
+          "nxdomain": 1,
+          "nxdomain_percent": 50.0,
+          "distinct_failed_names": 1
+        }
+      ]
+    },
+    "focus": "Un errore di configurazione può produrre molti NXDOMAIN e il numero di nomi distinti aiuta a decidere quali client approfondire."
+  },
+  {
+    "id": 6,
+    "slug": "outbound-flow-volume",
+    "title": "Outbound Flow Volume",
+    "pitch": "Somma i byte inviati dalle reti interne verso destinazioni esterne e restituisce le sorgenti che raggiungono la soglia.",
+    "role": "Network Security Analyst",
+    "function": "review_egress_volume",
+    "sample": {
+      "internal_networks": [
+        "10.30.0.0/16"
+      ],
+      "byte_threshold": 750000000,
+      "flows": [
+        {
+          "source": "10.30.4.8",
+          "destination": "203.0.113.11",
+          "bytes": 480000000
+        },
+        {
+          "source": "10.30.4.8",
+          "destination": "198.51.100.31",
+          "bytes": 300000000
+        },
+        {
+          "source": "10.30.4.8",
+          "destination": "10.30.8.9",
+          "bytes": 640000000
+        },
+        {
+          "source": "198.51.100.31",
+          "destination": "10.30.4.8",
+          "bytes": 980000000
+        }
+      ]
+    },
+    "expected": {
+      "byte_threshold": 750000000,
+      "findings": [
+        {
+          "source": "10.30.4.8",
+          "outbound_bytes": 780000000,
+          "distinct_destinations": 2
+        }
+      ]
+    },
+    "edge": {
+      "internal_networks": [
+        "2001:db8:20::/48"
+      ],
+      "byte_threshold": 800,
+      "flows": [
+        {
+          "source": "2001:db8:20::f",
+          "destination": "2001:db8:30::1",
+          "bytes": 350
+        },
+        {
+          "source": "2001:db8:20::f",
+          "destination": "2001:db8:30:0:0:0:0:1",
+          "bytes": 450
+        }
+      ]
+    },
+    "edge_expected": {
+      "byte_threshold": 800,
+      "findings": [
+        {
+          "source": "2001:db8:20::f",
+          "outbound_bytes": 800,
+          "distinct_destinations": 1
+        }
+      ]
+    },
+    "focus": "Il confronto è sensato solo tra esportazioni con finestre equivalenti e senza duplicati introdotti da più collettori."
+  },
+  {
+    "id": 7,
+    "slug": "http-error-regressions",
+    "title": "HTTP Error Regressions",
+    "pitch": "Confronta le proporzioni di risposte HTTP 5xx in due finestre e restituisce le rotte peggiorate e quelle con pochi dati.",
+    "role": "Security Monitoring Analyst",
+    "function": "review_http_error_regressions",
+    "sample": {
+      "min_requests": 3,
+      "increase_percentage_points": 30,
+      "baseline": [
+        {
+          "route": "/reports",
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "status": 503
+        }
+      ],
+      "current": [
+        {
+          "route": "/reports",
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "status": 500
+        },
+        {
+          "route": "/reports",
+          "status": 503
+        },
+        {
+          "route": "/reports",
+          "status": 502
+        },
+        {
+          "route": "/new-reports",
+          "status": 503
+        }
+      ]
+    },
+    "expected": {
+      "findings": [
+        {
+          "route": "/reports",
+          "baseline_5xx_percent": 25.0,
+          "current_5xx_percent": 75.0,
+          "increase_percentage_points": 50.0
+        }
+      ],
+      "insufficient_routes": [
+        "/new-reports"
+      ]
+    },
+    "edge": {
+      "min_requests": 2,
+      "increase_percentage_points": 25,
+      "baseline": [
+        {
+          "route": "/status",
+          "status": 200
+        },
+        {
+          "route": "/status",
+          "status": 204
+        },
+        {
+          "route": "/status",
+          "status": 500
+        },
+        {
+          "route": "/status",
+          "status": 502
+        }
+      ],
+      "current": [
+        {
+          "route": "/status",
+          "status": 400
+        },
+        {
+          "route": "/status",
+          "status": 404
+        },
+        {
+          "route": "/status",
+          "status": 429
+        },
+        {
+          "route": "/status",
+          "status": 503
+        }
+      ]
+    },
+    "edge_expected": {
+      "findings": [],
+      "insufficient_routes": []
+    },
+    "focus": "Una regressione nei 5xx segnala un problema da verificare e l’analista deve controllare se distribuzione del traffico o rilascio sono cambiati tra le finestre."
+  },
+  {
+    "id": 8,
+    "slug": "host-heartbeat-coverage",
+    "title": "Host Heartbeat Coverage",
+    "pitch": "Confronta l’ultimo segnale per host con l’inventario atteso e restituisce gli stati di copertura e i timestamp futuri.",
+    "role": "Security Monitoring Analyst",
+    "function": "assess_heartbeat_coverage",
+    "sample": {
+      "as_of": "2026-03-10T09:30:00Z",
+      "max_gap_seconds": 300,
+      "expected_hosts": [
+        "lab-gateway",
+        "lab-data",
+        "lab-jump"
+      ],
+      "heartbeats": [
+        {
+          "host": "lab-gateway",
+          "time": "2026-03-10T10:27:00+01:00"
+        },
+        {
+          "host": "lab-data",
+          "time": "2026-03-10T09:22:00Z"
+        },
+        {
+          "host": "decommissioned-lab",
+          "time": "2026-03-10T09:25:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "hosts": [
+        {
+          "host": "lab-data",
+          "state": "stale",
+          "age_seconds": 480.0
+        },
+        {
+          "host": "lab-gateway",
+          "state": "current",
+          "age_seconds": 180.0
+        },
+        {
+          "host": "lab-jump",
+          "state": "missing",
+          "age_seconds": null
+        }
+      ],
+      "future_heartbeat_hosts": []
+    },
+    "edge": {
+      "as_of": "2026-03-10T09:30:00Z",
+      "max_gap_seconds": 300,
+      "expected_hosts": [
+        "lab-gateway"
+      ],
+      "heartbeats": [
+        {
+          "host": "lab-gateway",
+          "time": "2026-03-10T09:34:00Z"
+        },
+        {
+          "host": "lab-gateway",
+          "time": "2026-03-10T09:25:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "hosts": [
+        {
+          "host": "lab-gateway",
+          "state": "current",
+          "age_seconds": 300.0
+        }
+      ],
+      "future_heartbeat_hosts": [
+        "lab-gateway"
+      ]
+    },
+    "focus": "La soglia dipende dalla frequenza attesa degli agenti e gli orologi fuori sincronia possono simulare ritardi di telemetria."
+  },
+  {
+    "id": 9,
+    "slug": "scheduled-task-drift",
+    "title": "Scheduled Task Drift",
+    "pitch": "Confronta due inventari di attività pianificate e restituisce aggiunte, rimozioni e campi modificati.",
+    "role": "Endpoint Security Analyst",
+    "function": "compare_scheduled_tasks",
+    "sample": {
+      "baseline": [
+        {
+          "host": "desk-lab-11",
+          "name": "ArchiveLogs",
+          "executable": "archive.exe",
+          "principal": "svc-archive",
+          "trigger": "daily"
+        },
+        {
+          "host": "desk-lab-11",
+          "name": "OldExport",
+          "executable": "export.exe",
+          "principal": "svc-export",
+          "trigger": "weekly"
+        }
+      ],
+      "observed": [
+        {
+          "host": "desk-lab-11",
+          "name": "ArchiveLogs",
+          "executable": "archive.exe",
+          "principal": "svc-report",
+          "trigger": "hourly"
+        },
+        {
+          "host": "desk-lab-11",
+          "name": "VerifyArchives",
+          "executable": "verify.exe",
+          "principal": "svc-archive",
+          "trigger": "daily"
+        }
+      ]
+    },
+    "expected": {
+      "changes": [
+        {
+          "host": "desk-lab-11",
+          "name": "ArchiveLogs",
+          "change": "modified",
+          "fields": [
+            "principal",
+            "trigger"
+          ]
+        },
+        {
+          "host": "desk-lab-11",
+          "name": "OldExport",
+          "change": "removed"
+        },
+        {
+          "host": "desk-lab-11",
+          "name": "VerifyArchives",
+          "change": "added"
+        }
+      ]
+    },
+    "edge": {
+      "baseline": [
+        {
+          "host": "desk-lab-11",
+          "name": "ArchiveLogs",
+          "executable": "archive.exe",
+          "principal": "svc-archive",
+          "trigger": "daily"
+        }
+      ],
+      "observed": [
+        {
+          "host": "desk-lab-11",
+          "name": "ArchiveLogs",
+          "executable": "archive.exe",
+          "principal": "svc-archive",
+          "trigger": "daily"
+        },
+        {
+          "host": "desk-lab-12",
+          "name": "ArchiveLogs",
+          "executable": "archive.exe",
+          "principal": "svc-archive",
+          "trigger": "daily"
+        }
+      ]
+    },
+    "edge_expected": {
+      "changes": [
+        {
+          "host": "desk-lab-12",
+          "name": "ArchiveLogs",
+          "change": "added"
+        }
+      ]
+    },
+    "focus": "La baseline deve essere recente e approvata, perché le normali attività di manutenzione possono modificare i task."
+  },
+  {
+    "id": 10,
+    "slug": "inventory-hash-matcher",
+    "title": "Inventory Hash Matcher",
+    "pitch": "Confronta gli hash degli artefatti inventariati con gli indicatori forniti e restituisce i file concordanti e i record non validi.",
+    "role": "Threat Intelligence Analyst",
+    "function": "match_inventory_hashes",
+    "sample": {
+      "indicators": [
+        {
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "label": "lab watchlist"
+        },
+        {
+          "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "label": "review queue"
+        }
+      ],
+      "inventory": [
+        {
+          "host": "lab-archive",
+          "path": "/var/lab/import/record.dat",
+          "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+        },
+        {
+          "host": "lab-archive",
+          "path": "/var/lab/import/corrupt.dat",
+          "sha256": "unknown"
+        }
+      ]
+    },
+    "expected": {
+      "matches": [
+        {
+          "host": "lab-archive",
+          "path": "/var/lab/import/record.dat",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "labels": [
+            "lab watchlist",
+            "review queue"
+          ]
+        }
+      ],
+      "invalid_inventory": [
+        {
+          "host": "lab-archive",
+          "path": "/var/lab/import/corrupt.dat"
+        }
+      ]
+    },
+    "edge": {
+      "indicators": [
+        {
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "label": "lab watchlist"
+        }
+      ],
+      "inventory": [
+        {
+          "host": "lab-archive",
+          "path": "/var/lab/import/new.dat",
+          "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        }
+      ]
+    },
+    "edge_expected": {
+      "matches": [],
+      "invalid_inventory": []
+    },
+    "focus": "Un hash esatto fornisce un risultato preciso per il file originario, ma perde la corrispondenza appena il contenuto cambia."
+  },
+  {
+    "id": 11,
+    "slug": "network-range-classification",
+    "title": "Network Range Classification",
+    "pitch": "Confronta gli indirizzi con i CIDR configurati e restituisce l’etichetta dell’intervallo più specifico.",
+    "role": "Network Security Analyst",
+    "function": "classify_network_addresses",
+    "sample": {
+      "ranges": [
+        {
+          "cidr": "10.40.0.0/16",
+          "label": "workstations"
+        },
+        {
+          "cidr": "10.40.9.0/24",
+          "label": "restricted"
+        }
+      ],
+      "addresses": [
+        "10.40.9.14",
+        "10.40.5.14",
+        "192.0.2.40"
+      ]
+    },
+    "expected": {
+      "addresses": [
+        {
+          "address": "10.40.9.14",
+          "range": "10.40.9.0/24",
+          "label": "restricted"
+        },
+        {
+          "address": "10.40.5.14",
+          "range": "10.40.0.0/16",
+          "label": "workstations"
+        },
+        {
+          "address": "192.0.2.40",
+          "range": null,
+          "label": "unclassified"
+        }
+      ]
+    },
+    "edge": {
+      "ranges": [
+        {
+          "cidr": "0.0.0.0/0",
+          "label": "default-v4"
+        },
+        {
+          "cidr": "2001:db8::/32",
+          "label": "documentation-v6"
+        }
+      ],
+      "addresses": [
+        "2001:0db8:0000::0002",
+        "198.51.100.7",
+        "fd00::7"
+      ]
+    },
+    "edge_expected": {
+      "addresses": [
+        {
+          "address": "2001:db8::2",
+          "range": "2001:db8::/32",
+          "label": "documentation-v6"
+        },
+        {
+          "address": "198.51.100.7",
+          "range": "0.0.0.0/0",
+          "label": "default-v4"
+        },
+        {
+          "address": "fd00::7",
+          "range": null,
+          "label": "unclassified"
+        }
+      ]
+    },
+    "focus": "La scelta del prefisso più lungo risolve le sovrapposizioni, mentre un inventario CIDR incompleto lascia parte del traffico senza contesto."
+  },
+  {
+    "id": 12,
+    "slug": "certificate-expiry-inventory",
+    "title": "Certificate Expiry Inventory",
+    "pitch": "Legge le date di scadenza di un inventario e restituisce per ogni endpoint i giorni rimanenti e lo stato.",
+    "role": "Security Operations Analyst",
+    "function": "review_certificate_expiry",
+    "sample": {
+      "as_of": "2026-03-10",
+      "due_within_days": 14,
+      "certificates": [
+        {
+          "endpoint": "auth.example.test:443",
+          "not_after": "2026-03-24"
+        },
+        {
+          "endpoint": "reports.example.test:443",
+          "not_after": "2026-05-01"
+        },
+        {
+          "endpoint": "archive.example.test:443",
+          "not_after": "2026-03-09"
+        }
+      ]
+    },
+    "expected": {
+      "as_of": "2026-03-10",
+      "certificates": [
+        {
+          "endpoint": "archive.example.test:443",
+          "days_remaining": -1,
+          "state": "expired"
+        },
+        {
+          "endpoint": "auth.example.test:443",
+          "days_remaining": 14,
+          "state": "due"
+        },
+        {
+          "endpoint": "reports.example.test:443",
+          "days_remaining": 52,
+          "state": "current"
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-03-10",
+      "due_within_days": 7,
+      "certificates": [
+        {
+          "endpoint": "forms.example.test:443"
+        },
+        {
+          "endpoint": "auth.example.test:443",
+          "not_after": "2026-03-10"
+        }
+      ]
+    },
+    "edge_expected": {
+      "as_of": "2026-03-10",
+      "certificates": [
+        {
+          "endpoint": "auth.example.test:443",
+          "days_remaining": 0,
+          "state": "due"
+        },
+        {
+          "endpoint": "forms.example.test:443",
+          "days_remaining": null,
+          "state": "unknown"
+        }
+      ]
+    },
+    "focus": "Una data senza orario è adatta alla pianificazione dei rinnovi, mentre la scadenza esatta richiede l’ora presente nel certificato."
+  },
+  {
+    "id": 13,
+    "slug": "public-bucket-grant-review",
+    "title": "Public Bucket Grant Review",
+    "pitch": "Legge i permessi di un inventario di bucket e restituisce le concessioni ampie e lo stato del blocco configurato.",
+    "role": "Cloud Security Analyst",
+    "function": "review_public_bucket_grants",
+    "sample": {
+      "buckets": [
+        {
+          "name": "lab-evidence",
+          "public_access_block": false,
+          "grants": [
+            {
+              "principal": "authenticated_users",
+              "permission": "READ"
+            },
+            {
+              "principal": "svc-archive",
+              "permission": "WRITE"
+            }
+          ]
+        },
+        {
+          "name": "lab-internal",
+          "public_access_block": true,
+          "grants": [
+            {
+              "principal": "team-lab",
+              "permission": "READ"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "findings": [
+        {
+          "bucket": "lab-evidence",
+          "state": "no_block_recorded",
+          "grants": [
+            {
+              "principal": "authenticated_users",
+              "permission": "READ"
+            }
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "buckets": [
+        {
+          "name": "lab-published",
+          "public_access_block": true,
+          "grants": [
+            {
+              "principal": "all_users",
+              "permission": "READ"
+            },
+            {
+              "principal": "all_users",
+              "permission": "READ"
+            }
+          ]
+        },
+        {
+          "name": "lab-unknown",
+          "grants": [
+            {
+              "principal": "all_users",
+              "permission": "READ"
+            }
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "findings": [
+        {
+          "bucket": "lab-published",
+          "state": "block_recorded",
+          "grants": [
+            {
+              "principal": "all_users",
+              "permission": "READ"
+            }
+          ]
+        },
+        {
+          "bucket": "lab-unknown",
+          "state": "block_status_unknown",
+          "grants": [
+            {
+              "principal": "all_users",
+              "permission": "READ"
+            }
+          ]
+        }
+      ]
+    },
+    "focus": "La raggiungibilità effettiva dipende anche dalle policy ereditate e dai controlli del fornitore assenti dall’esportazione."
+  },
+  {
+    "id": 14,
+    "slug": "role-grant-drift",
+    "title": "Role Grant Drift",
+    "pitch": "Confronta i permessi registrati con la baseline dei ruoli e restituisce le concessioni aggiunte e rimosse.",
+    "role": "IAM Analyst",
+    "function": "compare_role_grants",
+    "sample": {
+      "expected_grants": [
+        {
+          "role": "report-reader",
+          "resource": "reports",
+          "action": "read"
+        },
+        {
+          "role": "report-reader",
+          "resource": "archive",
+          "action": "read"
+        }
+      ],
+      "observed_grants": [
+        {
+          "role": "report-reader",
+          "resource": "reports",
+          "action": "read"
+        },
+        {
+          "role": "report-reader",
+          "resource": "reports",
+          "action": "write"
+        }
+      ]
+    },
+    "expected": {
+      "added": [
+        {
+          "role": "report-reader",
+          "resource": "reports",
+          "action": "write"
+        }
+      ],
+      "removed": [
+        {
+          "role": "report-reader",
+          "resource": "archive",
+          "action": "read"
+        }
+      ]
+    },
+    "edge": {
+      "expected_grants": [
+        {
+          "role": "triage",
+          "resource": "tickets",
+          "action": "read"
+        }
+      ],
+      "observed_grants": [
+        {
+          "role": "triage",
+          "resource": "tickets",
+          "action": "read"
+        },
+        {
+          "role": "triage",
+          "resource": "tickets",
+          "action": "read"
+        }
+      ]
+    },
+    "edge_expected": {
+      "added": [],
+      "removed": []
+    },
+    "focus": "Il confronto delle concessioni esplicite richiede un controllo separato per gruppi annidati e accessi ereditati."
+  },
+  {
+    "id": 15,
+    "slug": "vulnerability-backlog-triage",
+    "title": "Vulnerability Backlog Triage",
+    "pitch": "Ordina i rilievi già forniti in base a gravità, esposizione e sfruttamento segnalato, restituendo una priorità motivata.",
+    "role": "Vulnerability Management Analyst",
+    "function": "prioritize_vulnerability_backlog",
+    "sample": {
+      "findings": [
+        {
+          "id": "LAB-015A",
+          "severity": 9.8,
+          "known_exploited": false,
+          "external": false
+        },
+        {
+          "id": "LAB-015B",
+          "severity": 6.4,
+          "known_exploited": true,
+          "external": true
+        },
+        {
+          "id": "LAB-015C",
+          "severity": 9.1,
+          "known_exploited": false,
+          "external": true
+        }
+      ]
+    },
+    "expected": {
+      "findings": [
+        {
+          "id": "LAB-015B",
+          "severity": 6.4,
+          "priority": "P1",
+          "reasons": [
+            "known_exploitation_recorded",
+            "external_asset"
+          ]
+        },
+        {
+          "id": "LAB-015C",
+          "severity": 9.1,
+          "priority": "P2",
+          "reasons": [
+            "external_asset",
+            "critical_severity"
+          ]
+        },
+        {
+          "id": "LAB-015A",
+          "severity": 9.8,
+          "priority": "P3",
+          "reasons": [
+            "critical_severity"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "findings": [
+        {
+          "id": "LAB-015D",
+          "severity": 5.0,
+          "known_exploited": true,
+          "external": false
+        },
+        {
+          "id": "LAB-015E",
+          "severity": 5.0,
+          "known_exploited": false,
+          "external": true
+        }
+      ]
+    },
+    "edge_expected": {
+      "findings": [
+        {
+          "id": "LAB-015D",
+          "severity": 5.0,
+          "priority": "P2",
+          "reasons": [
+            "known_exploitation_recorded"
+          ]
+        },
+        {
+          "id": "LAB-015E",
+          "severity": 5.0,
+          "priority": "P4",
+          "reasons": [
+            "external_asset"
+          ]
+        }
+      ]
+    },
+    "focus": "I criteri rendono la coda spiegabile e serve ancora il contesto dell’asset per decidere come e quando intervenire."
+  },
+  {
+    "id": 16,
+    "slug": "component-inventory-diff",
+    "title": "Component Inventory Diff",
+    "pitch": "Confronta due esportazioni dei componenti software e restituisce le versioni aggiunte o rimosse per pacchetto ed ecosistema.",
+    "role": "Software Supply Chain Analyst",
+    "function": "compare_component_inventories",
+    "sample": {
+      "before": [
+        {
+          "ecosystem": "pypi",
+          "package": "lab-parser",
+          "version": "2.1.0"
+        },
+        {
+          "ecosystem": "npm",
+          "package": "lab-ui",
+          "version": "1.0.0"
+        }
+      ],
+      "after": [
+        {
+          "ecosystem": "pypi",
+          "package": "lab-parser",
+          "version": "2.1.1"
+        },
+        {
+          "ecosystem": "pypi",
+          "package": "lab-audit",
+          "version": "0.4.0"
+        }
+      ]
+    },
+    "expected": {
+      "changes": [
+        {
+          "ecosystem": "npm",
+          "package": "lab-ui",
+          "added_versions": [],
+          "removed_versions": [
+            "1.0.0"
+          ]
+        },
+        {
+          "ecosystem": "pypi",
+          "package": "lab-audit",
+          "added_versions": [
+            "0.4.0"
+          ],
+          "removed_versions": []
+        },
+        {
+          "ecosystem": "pypi",
+          "package": "lab-parser",
+          "added_versions": [
+            "2.1.1"
+          ],
+          "removed_versions": [
+            "2.1.0"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "before": [
+        {
+          "ecosystem": "npm",
+          "package": "lab-parser",
+          "version": "1.0.0"
+        },
+        {
+          "ecosystem": "npm",
+          "package": "lab-parser",
+          "version": "2.0.0"
+        }
+      ],
+      "after": [
+        {
+          "ecosystem": "npm",
+          "package": "lab-parser",
+          "version": "1.0.0"
+        },
+        {
+          "ecosystem": "npm",
+          "package": "lab-parser",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "edge_expected": {
+      "changes": [
+        {
+          "ecosystem": "npm",
+          "package": "lab-parser",
+          "added_versions": [],
+          "removed_versions": [
+            "2.0.0"
+          ]
+        }
+      ]
+    },
+    "focus": "Esportazioni generate da strumenti diversi possono cambiare la rappresentazione delle versioni e causare differenze apparenti."
+  },
+  {
+    "id": 17,
+    "slug": "json-log-normalizer",
+    "title": "JSON Log Normalizer",
+    "pitch": "Legge righe JSON di un’esportazione, uniforma ora e livello e restituisce gli eventi validi e le righe scartate con motivo.",
+    "role": "SIEM Analyst",
+    "function": "normalize_json_logs",
+    "sample": {
+      "lines": [
+        "{\"time\":\"2026-03-10T10:00:00+01:00\",\"level\":\"WARN\",\"service\":\"lab-auth\",\"event\":\"retry\"}",
+        "",
+        "{\"time\":\"2026-03-10T09:00:20Z\",\"level\":\"info\",\"service\":\"lab-auth\",\"event\":\"ready\"}",
+        "{broken"
+      ]
+    },
+    "expected": {
+      "events": [
+        {
+          "timestamp": "2026-03-10T09:00:00Z",
+          "severity": "warning",
+          "service": "lab-auth",
+          "event": "retry"
+        },
+        {
+          "timestamp": "2026-03-10T09:00:20Z",
+          "severity": "info",
+          "service": "lab-auth",
+          "event": "ready"
+        }
+      ],
+      "rejected": [
+        {
+          "line": 4,
+          "reason": "invalid_json"
+        }
+      ]
+    },
+    "edge": {
+      "lines": [
+        "{\"time\":\"2026-03-10T09:00:00\",\"level\":\"info\",\"service\":\"lab-auth\",\"event\":\"ready\"}",
+        "{\"time\":\"2026-03-10T09:00:00Z\",\"level\":\"critical\",\"service\":\"lab-auth\",\"event\":\"ready\"}",
+        "[]"
+      ]
+    },
+    "edge_expected": {
+      "events": [],
+      "rejected": [
+        {
+          "line": 1,
+          "reason": "invalid_timestamp"
+        },
+        {
+          "line": 2,
+          "reason": "unknown_level"
+        },
+        {
+          "line": 3,
+          "reason": "missing_or_invalid_field"
+        }
+      ]
+    },
+    "focus": "Rifiutare i timestamp senza offset evita conversioni arbitrarie, ma richiede una correzione a monte prima dell’ingestione."
+  },
+  {
+    "id": 18,
+    "slug": "repeat-alert-grouping",
+    "title": "Repeat Alert Grouping",
+    "pitch": "Raggruppa gli alert che condividono regola ed entità entro un intervallo configurabile e conserva gli identificativi originali.",
+    "role": "SOC Analyst",
+    "function": "group_repeated_alerts",
+    "sample": {
+      "gap_seconds": 60,
+      "alerts": [
+        {
+          "id": "AL-3",
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "time": "2026-03-10T09:03:00Z"
+        },
+        {
+          "id": "AL-2",
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "time": "2026-03-10T09:01:00Z"
+        },
+        {
+          "id": "AL-1",
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "time": "2026-03-10T09:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "input_count": 3,
+      "group_count": 2,
+      "groups": [
+        {
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "first_seen": "2026-03-10T09:00:00Z",
+          "last_seen": "2026-03-10T09:01:00Z",
+          "alert_ids": [
+            "AL-1",
+            "AL-2"
+          ]
+        },
+        {
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "first_seen": "2026-03-10T09:03:00Z",
+          "last_seen": "2026-03-10T09:03:00Z",
+          "alert_ids": [
+            "AL-3"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "gap_seconds": 60,
+      "alerts": [
+        {
+          "id": "AL-4",
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "time": "2026-03-10T09:00:00Z"
+        },
+        {
+          "id": "AL-5",
+          "rule": "heartbeat-timeout",
+          "entity": "lab-mail",
+          "time": "2026-03-10T09:00:01Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "input_count": 2,
+      "group_count": 2,
+      "groups": [
+        {
+          "rule": "heartbeat-timeout",
+          "entity": "lab-auth",
+          "first_seen": "2026-03-10T09:00:00Z",
+          "last_seen": "2026-03-10T09:00:00Z",
+          "alert_ids": [
+            "AL-4"
+          ]
+        },
+        {
+          "rule": "heartbeat-timeout",
+          "entity": "lab-mail",
+          "first_seen": "2026-03-10T09:00:01Z",
+          "last_seen": "2026-03-10T09:00:01Z",
+          "alert_ids": [
+            "AL-5"
+          ]
+        }
+      ]
+    },
+    "focus": "Una finestra mobile riduce gli alert ripetuti, ma può tenere aperto a lungo un gruppo se il segnale continua."
+  },
+  {
+    "id": 19,
+    "slug": "active-indicator-feed-merge",
+    "title": "Active Indicator Feed Merge",
+    "pitch": "Unisce gli indicatori ancora validi in più feed locali e restituisce i valori normalizzati con scadenza e provenienza attiva.",
+    "role": "Threat Intelligence Analyst",
+    "function": "merge_active_indicators",
+    "sample": {
+      "as_of": "2026-03-10",
+      "entries": [
+        {
+          "kind": "domain",
+          "value": "OLD.example.test.",
+          "source": "feed-a",
+          "expires": "2026-03-10"
+        },
+        {
+          "kind": "domain",
+          "value": "old.example.test",
+          "source": "feed-b",
+          "expires": "2026-03-21"
+        },
+        {
+          "kind": "domain",
+          "value": "old.example.test",
+          "source": "feed-retired",
+          "expires": "2026-03-09"
+        },
+        {
+          "kind": "ip",
+          "value": "192.0.2.99",
+          "source": "feed-a",
+          "expires": "2026-03-17"
+        }
+      ]
+    },
+    "expected": {
+      "indicators": [
+        {
+          "kind": "domain",
+          "value": "old.example.test",
+          "expires": "2026-03-21",
+          "sources": [
+            "feed-a",
+            "feed-b"
+          ]
+        },
+        {
+          "kind": "ip",
+          "value": "192.0.2.99",
+          "expires": "2026-03-17",
+          "sources": [
+            "feed-a"
+          ]
+        }
+      ],
+      "expired_entries": 1,
+      "invalid_entries": 0
+    },
+    "edge": {
+      "as_of": "2026-03-10",
+      "entries": [
+        {
+          "kind": "ip",
+          "value": "192.0.2.999",
+          "source": "feed-a",
+          "expires": "2026-03-17"
+        },
+        {
+          "kind": "sha256",
+          "value": "ab12",
+          "source": "feed-b",
+          "expires": "2026-03-21"
+        },
+        {
+          "kind": "domain",
+          "value": " ",
+          "source": "feed-b",
+          "expires": "2026-03-21"
+        }
+      ]
+    },
+    "edge_expected": {
+      "indicators": [],
+      "expired_entries": 0,
+      "invalid_entries": 3
+    },
+    "focus": "La scadenza più lontana conserva gli indicatori finché almeno una fonte li mantiene attivi e va interpretata insieme alla fiducia in quella fonte."
+  },
+  {
+    "id": 20,
+    "slug": "detection-quality-metrics",
+    "title": "Detection Quality Metrics",
+    "pitch": "Confronta gli esiti di una regola con le etichette attese e restituisce la matrice di confusione, la precisione e il richiamo.",
+    "role": "Detection Engineer",
+    "function": "measure_detection_quality",
+    "sample": {
+      "observations": [
+        {
+          "actual_positive": true,
+          "alert_fired": true
+        },
+        {
+          "actual_positive": true,
+          "alert_fired": true
+        },
+        {
+          "actual_positive": true,
+          "alert_fired": false
+        },
+        {
+          "actual_positive": false,
+          "alert_fired": true
+        },
+        {
+          "actual_positive": false,
+          "alert_fired": false
+        }
+      ]
+    },
+    "expected": {
+      "true_positive": 2,
+      "false_positive": 1,
+      "true_negative": 1,
+      "false_negative": 1,
+      "precision": 0.6667,
+      "recall": 0.6667
+    },
+    "edge": {
+      "observations": [
+        {
+          "actual_positive": true,
+          "alert_fired": false
+        },
+        {
+          "actual_positive": false,
+          "alert_fired": false
+        }
+      ]
+    },
+    "edge_expected": {
+      "true_positive": 0,
+      "false_positive": 0,
+      "true_negative": 1,
+      "false_negative": 1,
+      "precision": null,
+      "recall": 0.0
+    },
+    "focus": "Precisione e richiamo dipendono dalla qualità delle etichette e vanno interpretati tenendo conto della frequenza degli eventi positivi nel campione."
+  },
+  {
+    "id": 21,
+    "slug": "first-response-sla",
+    "title": "First Response SLA",
+    "pitch": "Confronta l’apertura e la prima risposta dei ticket con le scadenze per priorità e restituisce lo stato al momento del report.",
+    "role": "SOC Operations Analyst",
+    "function": "assess_response_sla",
+    "sample": {
+      "as_of": "2026-03-10T10:00:00Z",
+      "targets_minutes": {
+        "P1": 15,
+        "P2": 60
+      },
+      "tickets": [
+        {
+          "id": "SOC-04",
+          "priority": "P2",
+          "opened_at": "2026-03-10T09:45:00Z"
+        },
+        {
+          "id": "SOC-03",
+          "priority": "P1",
+          "opened_at": "2026-03-10T09:42:00Z"
+        },
+        {
+          "id": "SOC-02",
+          "priority": "P1",
+          "opened_at": "2026-03-10T09:20:00Z",
+          "responded_at": "2026-03-10T09:37:00Z"
+        },
+        {
+          "id": "SOC-01",
+          "priority": "P1",
+          "opened_at": "2026-03-10T09:00:00Z",
+          "responded_at": "2026-03-10T09:15:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "tickets": [
+        {
+          "id": "SOC-01",
+          "deadline": "2026-03-10T09:15:00Z",
+          "state": "responded_on_time"
+        },
+        {
+          "id": "SOC-02",
+          "deadline": "2026-03-10T09:35:00Z",
+          "state": "responded_late"
+        },
+        {
+          "id": "SOC-03",
+          "deadline": "2026-03-10T09:57:00Z",
+          "state": "breached"
+        },
+        {
+          "id": "SOC-04",
+          "deadline": "2026-03-10T10:45:00Z",
+          "state": "pending"
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-03-10T10:00:00Z",
+      "targets_minutes": {
+        "P1": 15
+      },
+      "tickets": [
+        {
+          "id": "SOC-05",
+          "priority": "P1",
+          "opened_at": "2026-03-10T10:45:00+01:00",
+          "responded_at": "2026-03-10T09:44:00Z"
+        },
+        {
+          "id": "SOC-06",
+          "priority": "P1",
+          "opened_at": "2026-03-10T09:45:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "tickets": [
+        {
+          "id": "SOC-05",
+          "deadline": "2026-03-10T10:00:00Z",
+          "state": "invalid_timeline"
+        },
+        {
+          "id": "SOC-06",
+          "deadline": "2026-03-10T10:00:00Z",
+          "state": "pending"
+        }
+      ]
+    },
+    "focus": "Il calcolo usa minuti consecutivi perché una politica con orari di servizio e pause richiederebbe un calendario esplicito."
+  },
+  {
+    "id": 22,
+    "slug": "restore-drill-freshness",
+    "title": "Restore Drill Freshness",
+    "pitch": "Legge gli esiti delle prove di ripristino e restituisce l’ultimo esito e la validità temporale dell’ultimo successo per dataset.",
+    "role": "Security Resilience Analyst",
+    "function": "assess_restore_drills",
+    "sample": {
+      "as_of": "2026-03-10T10:00:00Z",
+      "max_age_hours": 168,
+      "datasets": [
+        "audit-trail",
+        "ticket-archive",
+        "app-catalog"
+      ],
+      "drills": [
+        {
+          "dataset": "ticket-archive",
+          "time": "2026-03-01T10:00:00Z",
+          "outcome": "success"
+        },
+        {
+          "dataset": "audit-trail",
+          "time": "2026-03-03T10:00:00Z",
+          "outcome": "success"
+        },
+        {
+          "dataset": "audit-trail",
+          "time": "2026-03-09T10:00:00Z",
+          "outcome": "failure"
+        }
+      ]
+    },
+    "expected": {
+      "datasets": [
+        {
+          "dataset": "app-catalog",
+          "state": "no_success_recorded",
+          "last_success": null,
+          "latest_outcome": null
+        },
+        {
+          "dataset": "audit-trail",
+          "state": "recent_success",
+          "last_success": "2026-03-03T10:00:00Z",
+          "latest_outcome": "failure"
+        },
+        {
+          "dataset": "ticket-archive",
+          "state": "stale_success",
+          "last_success": "2026-03-01T10:00:00Z",
+          "latest_outcome": "success"
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-03-10T10:00:00Z",
+      "max_age_hours": 24,
+      "datasets": [
+        "audit-trail"
+      ],
+      "drills": [
+        {
+          "dataset": "audit-trail",
+          "time": "2026-03-10T11:00:00Z",
+          "outcome": "success"
+        },
+        {
+          "dataset": "audit-trail",
+          "time": "2026-03-10T09:00:00Z",
+          "outcome": "failure"
+        }
+      ]
+    },
+    "edge_expected": {
+      "datasets": [
+        {
+          "dataset": "audit-trail",
+          "state": "no_success_recorded",
+          "last_success": null,
+          "latest_outcome": "failure"
+        }
+      ]
+    },
+    "focus": "Una prova riuscita resta un segnale parziale finché non si misura anche il recupero dei dati e dei servizi dipendenti."
+  },
+  {
+    "id": 23,
+    "slug": "change-window-reconciliation",
+    "title": "Change Window Reconciliation",
+    "pitch": "Incrocia gli eventi di modifica con le approvazioni per oggetto, azione e orario e restituisce gli abbinamenti trovati.",
+    "role": "Security Operations Analyst",
+    "function": "reconcile_change_windows",
+    "sample": {
+      "approvals": [
+        {
+          "id": "CAB-2",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "start": "2026-03-10T09:00:00Z",
+          "end": "2026-03-10T10:00:00Z"
+        }
+      ],
+      "changes": [
+        {
+          "id": "EV-1",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "time": "2026-03-10T09:00:00Z"
+        },
+        {
+          "id": "EV-2",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "time": "2026-03-10T10:00:00Z"
+        },
+        {
+          "id": "EV-3",
+          "target": "lab-gateway",
+          "action": "config-update",
+          "time": "2026-03-10T09:15:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "changes": [
+        {
+          "id": "EV-1",
+          "state": "within_approved_window",
+          "approval_ids": [
+            "CAB-2"
+          ]
+        },
+        {
+          "id": "EV-2",
+          "state": "outside_approved_window",
+          "approval_ids": []
+        },
+        {
+          "id": "EV-3",
+          "state": "no_approval_recorded",
+          "approval_ids": []
+        }
+      ]
+    },
+    "edge": {
+      "approvals": [
+        {
+          "id": "CAB-5",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "start": "2026-03-10T09:00:00Z",
+          "end": "2026-03-10T11:00:00Z"
+        },
+        {
+          "id": "CAB-4",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "start": "2026-03-10T09:30:00Z",
+          "end": "2026-03-10T10:30:00Z"
+        }
+      ],
+      "changes": [
+        {
+          "id": "EV-4",
+          "target": "lab-gateway",
+          "action": "cert-rotation",
+          "time": "2026-03-10T11:00:00+01:00"
+        }
+      ]
+    },
+    "edge_expected": {
+      "changes": [
+        {
+          "id": "EV-4",
+          "state": "within_approved_window",
+          "approval_ids": [
+            "CAB-4",
+            "CAB-5"
+          ]
+        }
+      ]
+    },
+    "focus": "Una corrispondenza oraria aiuta il triage, ma serve anche l’identità dell’esecutore per verificare chi ha applicato la modifica."
+  },
+  {
+    "id": 24,
+    "slug": "hourly-log-coverage-gaps",
+    "title": "Hourly Log Coverage Gaps",
+    "pitch": "Distribuisce gli eventi ricevuti in fasce orarie e restituisce le fasce senza eventi per ogni sorgente attesa.",
+    "role": "SIEM Analyst",
+    "function": "find_logging_coverage_gaps",
+    "sample": {
+      "start": "2026-03-10T08:00:00Z",
+      "hours": 3,
+      "sources": [
+        "gateway",
+        "vault"
+      ],
+      "events": [
+        {
+          "source": "gateway",
+          "time": "2026-03-10T08:05:00Z"
+        },
+        {
+          "source": "gateway",
+          "time": "2026-03-10T10:00:00Z"
+        },
+        {
+          "source": "vault",
+          "time": "2026-03-10T09:00:00Z"
+        },
+        {
+          "source": "vault",
+          "time": "2026-03-10T11:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "start": "2026-03-10T08:00:00Z",
+      "hours": 3,
+      "sources": [
+        {
+          "source": "gateway",
+          "observed_hours": 2,
+          "missing_hours": [
+            "2026-03-10T09:00:00Z"
+          ]
+        },
+        {
+          "source": "vault",
+          "observed_hours": 1,
+          "missing_hours": [
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T10:00:00Z"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "start": "2026-03-10T09:30:00+01:00",
+      "hours": 1,
+      "sources": [
+        "gateway"
+      ],
+      "events": [
+        {
+          "source": "gateway",
+          "time": "2026-03-10T08:29:59Z"
+        },
+        {
+          "source": "gateway",
+          "time": "2026-03-10T09:29:59Z"
+        },
+        {
+          "source": "unregistered",
+          "time": "2026-03-10T08:30:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "start": "2026-03-10T08:30:00Z",
+      "hours": 1,
+      "sources": [
+        {
+          "source": "gateway",
+          "observed_hours": 1,
+          "missing_hours": []
+        }
+      ]
+    },
+    "focus": "Un’ora senza eventi può essere normale per sorgenti usate di rado e un singolo evento non certifica la completezza della fascia."
+  },
+  {
+    "id": 25,
+    "slug": "incident-handoff-audit",
+    "title": "Incident Handoff Audit",
+    "pitch": "Controlla un passaggio di consegne e restituisce i campi mancanti, i riferimenti senza evidenza e l’esito dell’ordine cronologico.",
+    "role": "Incident Response Analyst",
+    "function": "audit_incident_handoff",
+    "sample": {
+      "available_evidence": [
+        "LOG-14",
+        "LOG-15"
+      ],
+      "handoff": {
+        "case_id": "IR-25A",
+        "owner": "sec-ops-shift-b",
+        "summary": "Unusual failed authentications under review.",
+        "next_action": "Compare the identity provider export with gateway events.",
+        "timeline": [
+          {
+            "time": "2026-03-10T09:00:00Z",
+            "event": "Failure cluster started",
+            "evidence_id": "LOG-14"
+          },
+          {
+            "time": "2026-03-10T10:01:00+01:00",
+            "event": "Gateway trace exported",
+            "evidence_id": "LOG-15"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "case_id": "IR-25A",
+      "ready": true,
+      "missing_fields": [],
+      "unknown_evidence_ids": [],
+      "invalid_timeline_entries": [],
+      "chronological": true
+    },
+    "edge": {
+      "available_evidence": [
+        "LOG-14"
+      ],
+      "handoff": {
+        "case_id": "IR-25B",
+        "owner": " ",
+        "summary": "Identity review open.",
+        "timeline": [
+          {
+            "time": "2026-03-10T09:05:00Z",
+            "event": "Trace referenced",
+            "evidence_id": "LOG-99"
+          },
+          {
+            "time": "2026-03-10T09:00:00Z",
+            "event": " ",
+            "evidence_id": "LOG-14"
+          }
+        ]
+      }
+    },
+    "edge_expected": {
+      "case_id": "IR-25B",
+      "ready": false,
+      "missing_fields": [
+        "owner",
+        "next_action"
+      ],
+      "unknown_evidence_ids": [
+        "LOG-99"
+      ],
+      "invalid_timeline_entries": [
+        2
+      ],
+      "chronological": false
+    },
+    "focus": "Il controllo verifica la presenza dei riferimenti, mentre il turno ricevente deve ancora aprire le evidenze e valutarne il contenuto."
+  }
+]

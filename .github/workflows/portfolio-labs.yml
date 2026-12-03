@@ -1,0 +1,27 @@
+name: Engineering portfolio checks
+
+on:
+  push:
+    branches: [main, portfolio/engineering-labs]
+    paths: ['hiring-lab/**', '.github/workflows/portfolio-labs.yml']
+  pull_request:
+    paths: ['hiring-lab/**', '.github/workflows/portfolio-labs.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: hiring-lab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run every portfolio fixture
+        run: python3 lab.py verify
+      - name: Run CLI and regression tests
+        run: python3 -m unittest discover -s tests -v

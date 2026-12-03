@@ -1,0 +1,2197 @@
+[
+  {
+    "id": 51,
+    "slug": "slo-budget-replay",
+    "title": "SLO Budget Replay",
+    "role": "Site Reliability Engineer",
+    "function": "slo_budget_replay",
+    "pitch": "Ricalcola disponibilità e budget degli errori da contatori di richieste e da una finestra temporale con obiettivo esplicito.",
+    "focus": "Discuti come la ponderazione per traffico, il limite finale escluso e l'arrotondamento del budget incidono sul risultato.",
+    "sample": {
+      "from": "2026-03-10T00:00:00Z",
+      "until": "2026-03-10T00:30:00Z",
+      "target_bps": 9990,
+      "buckets": [
+        {
+          "at": "2026-03-09T23:59:00Z",
+          "requests": 10,
+          "errors": 10
+        },
+        {
+          "at": "2026-03-10T00:00:00Z",
+          "requests": 100000,
+          "errors": 20
+        },
+        {
+          "at": "2026-03-10T00:05:00Z",
+          "requests": 3,
+          "errors": 2
+        },
+        {
+          "at": "2026-03-10T00:10:00Z",
+          "requests": 0,
+          "errors": 0
+        },
+        {
+          "at": "2026-03-10T00:20:00Z",
+          "requests": 10000,
+          "errors": 80
+        },
+        {
+          "at": "2026-03-10T00:30:00Z",
+          "requests": 12,
+          "errors": 12
+        }
+      ]
+    },
+    "expected": {
+      "from": "2026-03-10T00:00:00Z",
+      "until": "2026-03-10T00:30:00Z",
+      "target_bps": 9990,
+      "buckets_in_window": 4,
+      "zero_traffic_buckets": 1,
+      "requests": 110003,
+      "errors": 102,
+      "available_bps": 9991,
+      "allowed_errors": 110,
+      "remaining_errors": 8,
+      "meets_target": true
+    },
+    "edge": {
+      "from": "2026-03-10T06:00:00+01:00",
+      "until": "2026-03-10T06:30:00+01:00",
+      "target_bps": 9990,
+      "buckets": [
+        {
+          "at": "2026-03-10T05:05:00Z",
+          "requests": 0,
+          "errors": 0
+        },
+        {
+          "at": "2026-03-10T05:30:00Z",
+          "requests": 5,
+          "errors": 5
+        }
+      ]
+    },
+    "edge_expected": {
+      "from": "2026-03-10T05:00:00Z",
+      "until": "2026-03-10T05:30:00Z",
+      "target_bps": 9990,
+      "buckets_in_window": 1,
+      "zero_traffic_buckets": 1,
+      "requests": 0,
+      "errors": 0,
+      "available_bps": null,
+      "allowed_errors": 0,
+      "remaining_errors": 0,
+      "meets_target": null
+    }
+  },
+  {
+    "id": 52,
+    "slug": "usb-dock-power-budget",
+    "title": "USB Dock Power Budget",
+    "role": "IT Support Analyst",
+    "function": "calculate_dock_power_budget",
+    "pitch": "Calcola il margine di potenza di una dock USB dal limite di ingresso, dalle riserve e dai consumi delle periferiche.",
+    "focus": "Spiega come il profilo di ricarica negoziato e i picchi di assorbimento possono cambiare il margine osservato.",
+    "sample": {
+      "charger_mw": 100000,
+      "dock_input_limit_mw": 90000,
+      "dock_reserve_mw": 10000,
+      "laptop_reserve_mw": 65000,
+      "peripherals_mw": {
+        "keyboard": 500,
+        "webcam": 2500,
+        "external_ssd": 7000
+      }
+    },
+    "expected": {
+      "usable_input_mw": 90000,
+      "reserved_mw": 75000,
+      "peripheral_budget_mw": 15000,
+      "peripheral_draw_mw": 10000,
+      "remaining_mw": 5000,
+      "decision": "PASS"
+    },
+    "edge": {
+      "charger_mw": 65000,
+      "dock_input_limit_mw": 90000,
+      "dock_reserve_mw": 15000,
+      "laptop_reserve_mw": 45000,
+      "peripherals_mw": {
+        "webcam": 2500,
+        "external_ssd": 3500
+      }
+    },
+    "edge_expected": {
+      "usable_input_mw": 65000,
+      "reserved_mw": 60000,
+      "peripheral_budget_mw": 5000,
+      "peripheral_draw_mw": 6000,
+      "remaining_mw": -1000,
+      "decision": "OVER_LIMIT"
+    }
+  },
+  {
+    "id": 53,
+    "slug": "support-qa-sample-allocation",
+    "title": "Support QA Sample Allocation",
+    "role": "Support Quality Analyst",
+    "function": "allocate_support_qa_sample",
+    "pitch": "Distribuisce il campione di revisione tra le code usando volumi, capienza e obiettivi minimi di rappresentazione.",
+    "focus": "Spiega come scegliere tra rappresentatività proporzionale e quote minime quando il campione è piccolo.",
+    "sample": {
+      "sample_size": 12,
+      "min_per_queue": 2,
+      "queue_volumes": {
+        "authentication": 35,
+        "billing": 15,
+        "onboarding": 2
+      }
+    },
+    "expected": {
+      "sample_by_queue": {
+        "authentication": 6,
+        "billing": 4,
+        "onboarding": 2
+      },
+      "sampled_tickets": 12,
+      "unfilled_sample_slots": 0,
+      "meets_queue_minima": true
+    },
+    "edge": {
+      "sample_size": 2,
+      "min_per_queue": 1,
+      "queue_volumes": {
+        "billing": 4,
+        "devices": 2,
+        "network": 2
+      }
+    },
+    "edge_expected": {
+      "sample_by_queue": {
+        "billing": 1,
+        "devices": 1,
+        "network": 0
+      },
+      "sampled_tickets": 2,
+      "unfilled_sample_slots": 0,
+      "meets_queue_minima": false
+    }
+  },
+  {
+    "id": 54,
+    "slug": "ingestion-deduplication",
+    "title": "Ingestion Deduplication",
+    "role": "Data Engineer",
+    "function": "deduplicate_ingested_rows",
+    "pitch": "Raggruppa le righe ingerite per chiave e restituisce per ciascuna la versione vincente.",
+    "focus": "Spiega perché a parità di timestamp serve una sequenza affidabile dalla fonte o dal processo di ingestione.",
+    "sample": {
+      "rows": [
+        {
+          "key": "ord-908",
+          "updated_at": "2026-05-07T08:00:00Z",
+          "ingest_seq": 25,
+          "status": "pending"
+        },
+        {
+          "key": "ord-908",
+          "updated_at": "2026-05-07T09:00:00Z",
+          "ingest_seq": 11,
+          "status": "paid"
+        },
+        {
+          "key": "ord-908",
+          "updated_at": "2026-05-07T09:00:00Z",
+          "ingest_seq": 12,
+          "status": "shipped"
+        },
+        {
+          "key": "ord-912",
+          "updated_at": "2026-05-07T09:15:00Z",
+          "ingest_seq": 13,
+          "status": "paid"
+        }
+      ]
+    },
+    "expected": {
+      "rows": [
+        {
+          "key": "ord-908",
+          "updated_at": "2026-05-07T09:00:00Z",
+          "ingest_seq": 12,
+          "status": "shipped"
+        },
+        {
+          "key": "ord-912",
+          "updated_at": "2026-05-07T09:15:00Z",
+          "ingest_seq": 13,
+          "status": "paid"
+        }
+      ],
+      "duplicates_removed": 2
+    },
+    "edge": {
+      "rows": [
+        {
+          "key": "ord-950",
+          "updated_at": "2026-05-07T10:00:00Z",
+          "ingest_seq": 29,
+          "status": "cancelled"
+        },
+        {
+          "key": "ord-950",
+          "updated_at": "2026-05-07T10:00:00Z",
+          "ingest_seq": 29,
+          "status": "cancelled"
+        }
+      ]
+    },
+    "edge_expected": {
+      "rows": [
+        {
+          "key": "ord-950",
+          "updated_at": "2026-05-07T10:00:00Z",
+          "ingest_seq": 29,
+          "status": "cancelled"
+        }
+      ],
+      "duplicates_removed": 1
+    }
+  },
+  {
+    "id": 55,
+    "slug": "tracked-snapshot-diff",
+    "title": "Tracked Snapshot Diff",
+    "role": "Analytics Engineer",
+    "function": "diff_tracked_snapshots",
+    "pitch": "Confronta due snapshot e restituisce chiavi aggiunte, rimosse e modificate nei campi monitorati.",
+    "focus": "Valuta quando un campo assente e un valore nullo rappresentano due stati di business diversi.",
+    "sample": {
+      "tracked_fields": [
+        "status",
+        "price_cents"
+      ],
+      "before": [
+        {
+          "id": "A20",
+          "status": "live",
+          "price_cents": 1299
+        },
+        {
+          "id": "A21",
+          "status": "live",
+          "price_cents": 499
+        },
+        {
+          "id": "A22",
+          "status": "live",
+          "price_cents": 900
+        }
+      ],
+      "after": [
+        {
+          "id": "A20",
+          "status": "retired",
+          "price_cents": 999
+        },
+        {
+          "id": "A21",
+          "status": "live",
+          "price_cents": 499
+        },
+        {
+          "id": "A23",
+          "status": "live",
+          "price_cents": 792
+        }
+      ]
+    },
+    "expected": {
+      "added": [
+        "A23"
+      ],
+      "removed": [
+        "A22"
+      ],
+      "changed": [
+        {
+          "id": "A20",
+          "fields": [
+            "price_cents",
+            "status"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "tracked_fields": [
+        "warehouse"
+      ],
+      "before": [
+        {
+          "id": "A20",
+          "price_cents": 900
+        },
+        {
+          "id": "A21",
+          "warehouse": null,
+          "price_cents": 900
+        }
+      ],
+      "after": [
+        {
+          "id": "A20",
+          "warehouse": null,
+          "price_cents": 850
+        },
+        {
+          "id": "A21",
+          "warehouse": null,
+          "price_cents": 750
+        }
+      ]
+    },
+    "edge_expected": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "id": "A20",
+          "fields": [
+            "warehouse"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 56,
+    "slug": "source-watermark-audit",
+    "title": "Source Watermark Audit",
+    "role": "Data Operations Analyst",
+    "function": "audit_source_watermarks",
+    "pitch": "Misura il ritardo di ogni fonte dal suo ultimo timestamp e indica se il report può partire.",
+    "focus": "Spiega come separi un ritardo reale da un watermark futuro prodotto da un errore di orologio.",
+    "sample": {
+      "as_of": "2026-05-01T06:30:00Z",
+      "sources": {
+        "orders": {
+          "latest_at": "2026-05-01T05:45:00Z",
+          "max_lag_minutes": 30
+        },
+        "billing": {
+          "latest_at": "2026-05-01T06:10:00Z",
+          "max_lag_minutes": 20
+        }
+      }
+    },
+    "expected": {
+      "sources": [
+        {
+          "source": "billing",
+          "lag_seconds": 1200,
+          "status": "fresh"
+        },
+        {
+          "source": "orders",
+          "lag_seconds": 2700,
+          "status": "stale"
+        }
+      ],
+      "ready": false
+    },
+    "edge": {
+      "as_of": "2026-05-01T06:30:00Z",
+      "sources": {
+        "catalog": {
+          "latest_at": null,
+          "max_lag_minutes": 60
+        },
+        "fulfilment": {
+          "latest_at": "2026-05-01T06:30:30Z",
+          "max_lag_minutes": 15
+        }
+      }
+    },
+    "edge_expected": {
+      "sources": [
+        {
+          "source": "catalog",
+          "lag_seconds": null,
+          "status": "missing"
+        },
+        {
+          "source": "fulfilment",
+          "lag_seconds": -30,
+          "status": "future"
+        }
+      ],
+      "ready": false
+    }
+  },
+  {
+    "id": 57,
+    "slug": "partition-backfill-planner",
+    "title": "Partition Backfill Planner",
+    "role": "Data Engineer",
+    "function": "plan_partition_backfill",
+    "pitch": "Pianifica intervalli di rielaborazione giornaliera partendo da date richieste e partizioni già concluse.",
+    "focus": "Spiega come la dimensione dei blocchi bilancia costo del riavvio e capacità disponibile.",
+    "sample": {
+      "from_date": "2024-02-27",
+      "until_date": "2024-03-07",
+      "max_chunk_days": 2,
+      "completed_dates": [
+        "2024-02-29",
+        "2024-03-03",
+        "2024-03-03",
+        "2024-03-07"
+      ]
+    },
+    "expected": {
+      "chunks": [
+        {
+          "from_date": "2024-02-27",
+          "until_date": "2024-02-29",
+          "days": 2
+        },
+        {
+          "from_date": "2024-03-01",
+          "until_date": "2024-03-03",
+          "days": 2
+        },
+        {
+          "from_date": "2024-03-04",
+          "until_date": "2024-03-06",
+          "days": 2
+        },
+        {
+          "from_date": "2024-03-06",
+          "until_date": "2024-03-07",
+          "days": 1
+        }
+      ],
+      "days_to_process": 7,
+      "days_already_complete": 2
+    },
+    "edge": {
+      "from_date": "2026-05-01",
+      "until_date": "2026-05-03",
+      "max_chunk_days": 2,
+      "completed_dates": [
+        "2026-05-01",
+        "2026-05-02"
+      ]
+    },
+    "edge_expected": {
+      "chunks": [],
+      "days_to_process": 0,
+      "days_already_complete": 2
+    }
+  },
+  {
+    "id": 58,
+    "slug": "warehouse-partition-reconciliation",
+    "title": "Warehouse Partition Reconciliation",
+    "role": "Data Quality Analyst",
+    "function": "reconcile_partition_counts",
+    "pitch": "Confronta il numero di righe tra fonte e destinazione per partizione e segnala scostamenti o assenze.",
+    "focus": "Spiega quale difetto può sfuggire alla riconciliazione se fonte e destinazione hanno lo stesso conteggio.",
+    "sample": {
+      "source_counts": {
+        "2026-05-01": 1000,
+        "2026-05-02": 600,
+        "2026-05-03": 740
+      },
+      "target_counts": {
+        "2026-05-01": 998,
+        "2026-05-02": 580
+      },
+      "tolerance_rows": 2
+    },
+    "expected": {
+      "partitions": [
+        {
+          "partition": "2026-05-01",
+          "source_rows": 1000,
+          "target_rows": 998,
+          "delta_rows": -2,
+          "status": "in_sync"
+        },
+        {
+          "partition": "2026-05-02",
+          "source_rows": 600,
+          "target_rows": 580,
+          "delta_rows": -20,
+          "status": "mismatch"
+        },
+        {
+          "partition": "2026-05-03",
+          "source_rows": 740,
+          "target_rows": null,
+          "delta_rows": null,
+          "status": "source_only"
+        }
+      ],
+      "reconciled": false
+    },
+    "edge": {
+      "source_counts": {
+        "2026-05-08": 0
+      },
+      "target_counts": {
+        "2026-05-08": 0,
+        "2026-05-09": 0
+      },
+      "tolerance_rows": 0
+    },
+    "edge_expected": {
+      "partitions": [
+        {
+          "partition": "2026-05-08",
+          "source_rows": 0,
+          "target_rows": 0,
+          "delta_rows": 0,
+          "status": "in_sync"
+        },
+        {
+          "partition": "2026-05-09",
+          "source_rows": null,
+          "target_rows": 0,
+          "delta_rows": null,
+          "status": "target_only"
+        }
+      ],
+      "reconciled": false
+    }
+  },
+  {
+    "id": 59,
+    "slug": "warehouse-schema-drift",
+    "title": "Warehouse Schema Drift Check",
+    "role": "Data Platform Engineer",
+    "function": "review_schema_drift",
+    "pitch": "Confronta due schemi di tabella e classifica le modifiche a campi, tipi e valori nulli.",
+    "focus": "Difendi le conversioni ammesse verificando precisione, motore e contratti dei consumatori.",
+    "sample": {
+      "baseline": {
+        "customer_id": {
+          "type": "int32",
+          "nullable": false
+        },
+        "legacy_region": {
+          "type": "text",
+          "nullable": true
+        },
+        "total_cents": {
+          "type": "int64",
+          "nullable": false
+        }
+      },
+      "proposed": {
+        "customer_id": {
+          "type": "int64",
+          "nullable": false
+        },
+        "notes": {
+          "type": "text",
+          "nullable": true
+        },
+        "total_cents": {
+          "type": "int64",
+          "nullable": true
+        }
+      }
+    },
+    "expected": {
+      "changes": [
+        {
+          "field": "customer_id",
+          "change": "type",
+          "from": "int32",
+          "to": "int64",
+          "breaking": false
+        },
+        {
+          "field": "legacy_region",
+          "change": "removed",
+          "breaking": true
+        },
+        {
+          "field": "notes",
+          "change": "added",
+          "breaking": false
+        },
+        {
+          "field": "total_cents",
+          "change": "nullable",
+          "from": false,
+          "to": true,
+          "breaking": true
+        }
+      ],
+      "compatible": false
+    },
+    "edge": {
+      "baseline": {
+        "units": {
+          "type": "int64",
+          "nullable": true
+        }
+      },
+      "proposed": {
+        "units": {
+          "type": "decimal",
+          "nullable": false
+        }
+      }
+    },
+    "edge_expected": {
+      "changes": [
+        {
+          "field": "units",
+          "change": "type",
+          "from": "int64",
+          "to": "decimal",
+          "breaking": false
+        },
+        {
+          "field": "units",
+          "change": "nullable",
+          "from": true,
+          "to": false,
+          "breaking": false
+        }
+      ],
+      "compatible": true
+    }
+  },
+  {
+    "id": 60,
+    "slug": "batch-deadline-planner",
+    "title": "Batch Deadline Planner",
+    "role": "Data Platform Engineer",
+    "function": "schedule_batch_dependencies",
+    "pitch": "Trasforma durate e dipendenze di attività batch in un calendario, un percorso critico e un margine sulla scadenza.",
+    "focus": "Spiega come un limite di worker può spostare la fine rispetto al piano a parallelismo illimitato.",
+    "sample": {
+      "deadline_minute": 45,
+      "jobs": [
+        {
+          "id": "publish",
+          "duration_minutes": 5,
+          "depends_on": [
+            "validate",
+            "aggregate"
+          ]
+        },
+        {
+          "id": "aggregate",
+          "duration_minutes": 24,
+          "depends_on": [
+            "extract"
+          ]
+        },
+        {
+          "id": "extract",
+          "duration_minutes": 12,
+          "depends_on": []
+        },
+        {
+          "id": "validate",
+          "duration_minutes": 8,
+          "depends_on": [
+            "extract"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "schedule": [
+        {
+          "id": "extract",
+          "start_minute": 0,
+          "finish_minute": 12
+        },
+        {
+          "id": "aggregate",
+          "start_minute": 12,
+          "finish_minute": 36
+        },
+        {
+          "id": "validate",
+          "start_minute": 12,
+          "finish_minute": 20
+        },
+        {
+          "id": "publish",
+          "start_minute": 36,
+          "finish_minute": 41
+        }
+      ],
+      "critical_path": [
+        "extract",
+        "aggregate",
+        "publish"
+      ],
+      "finish_minute": 41,
+      "deadline_slack_minutes": 4,
+      "blocked": []
+    },
+    "edge": {
+      "deadline_minute": 45,
+      "jobs": [
+        {
+          "id": "source",
+          "duration_minutes": 6,
+          "depends_on": [
+            "validate"
+          ]
+        },
+        {
+          "id": "validate",
+          "duration_minutes": 3,
+          "depends_on": [
+            "source"
+          ]
+        },
+        {
+          "id": "publish",
+          "duration_minutes": 4,
+          "depends_on": [
+            "validate"
+          ]
+        },
+        {
+          "id": "audit",
+          "release_minute": 10,
+          "duration_minutes": 5,
+          "depends_on": []
+        }
+      ]
+    },
+    "edge_expected": {
+      "schedule": [
+        {
+          "id": "audit",
+          "start_minute": 10,
+          "finish_minute": 15
+        }
+      ],
+      "critical_path": [],
+      "finish_minute": null,
+      "deadline_slack_minutes": null,
+      "blocked": [
+        "publish",
+        "source",
+        "validate"
+      ]
+    }
+  },
+  {
+    "id": 61,
+    "slug": "worker-pool-overlap",
+    "title": "Worker Pool Overlap Analyzer",
+    "role": "IT Operations Engineer",
+    "function": "find_worker_pool_overlaps",
+    "pitch": "Individua gli intervalli in cui le esecuzioni concorrenti eccedono gli slot di un pool di worker.",
+    "focus": "Spiega perché un job che termina quando ne parte un altro non consuma uno slot aggiuntivo.",
+    "sample": {
+      "slots": 2,
+      "jobs": [
+        {
+          "id": "export",
+          "started_at": "2026-03-10T09:00:00Z",
+          "ended_at": "2026-03-10T09:30:00Z"
+        },
+        {
+          "id": "load",
+          "started_at": "2026-03-10T09:05:00Z",
+          "ended_at": "2026-03-10T09:20:00Z"
+        },
+        {
+          "id": "report",
+          "started_at": "2026-03-10T09:10:00Z",
+          "ended_at": "2026-03-10T09:40:00Z"
+        },
+        {
+          "id": "repair",
+          "started_at": "2026-03-10T09:20:00Z",
+          "ended_at": "2026-03-10T09:25:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "peak_concurrency": 3,
+      "over_capacity": [
+        {
+          "from": "2026-03-10T09:10:00Z",
+          "until": "2026-03-10T09:20:00Z",
+          "running": [
+            "export",
+            "load",
+            "report"
+          ],
+          "extra_slots_needed": 1
+        },
+        {
+          "from": "2026-03-10T09:20:00Z",
+          "until": "2026-03-10T09:25:00Z",
+          "running": [
+            "export",
+            "repair",
+            "report"
+          ],
+          "extra_slots_needed": 1
+        }
+      ]
+    },
+    "edge": {
+      "slots": 1,
+      "jobs": [
+        {
+          "id": "billing",
+          "started_at": "2026-03-10T09:00:00Z",
+          "ended_at": "2026-03-10T09:10:00Z"
+        },
+        {
+          "id": "archive",
+          "started_at": "2026-03-10T09:10:00Z",
+          "ended_at": "2026-03-10T09:20:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "peak_concurrency": 1,
+      "over_capacity": []
+    }
+  },
+  {
+    "id": 62,
+    "slug": "consumer-backlog-forecast",
+    "title": "Consumer Backlog Forecast",
+    "role": "Data Platform Engineer",
+    "function": "forecast_consumer_drain",
+    "pitch": "Stima il tempo necessario per raggiungere la soglia di arretrato usando il ritmo di arrivo ed elaborazione.",
+    "focus": "Spiega quando le velocità medie diventano inaffidabili a causa di picchi o cambi di capacità.",
+    "sample": {
+      "target_records": 100,
+      "consumers": [
+        {
+          "name": "event-index",
+          "backlog_records": 1240,
+          "processed_per_minute": 260,
+          "arriving_per_minute": 150
+        },
+        {
+          "name": "mail-queue",
+          "backlog_records": 800,
+          "processed_per_minute": 40,
+          "arriving_per_minute": 50
+        }
+      ]
+    },
+    "expected": {
+      "consumers": [
+        {
+          "name": "event-index",
+          "net_drain_per_minute": 110,
+          "minutes_to_target": 11,
+          "status": "draining"
+        },
+        {
+          "name": "mail-queue",
+          "net_drain_per_minute": -10,
+          "minutes_to_target": null,
+          "status": "growing"
+        }
+      ]
+    },
+    "edge": {
+      "target_records": 100,
+      "consumers": [
+        {
+          "name": "ingest",
+          "backlog_records": 499,
+          "processed_per_minute": 80,
+          "arriving_per_minute": 80
+        },
+        {
+          "name": "audit",
+          "backlog_records": 100,
+          "processed_per_minute": 60,
+          "arriving_per_minute": 70
+        }
+      ]
+    },
+    "edge_expected": {
+      "consumers": [
+        {
+          "name": "audit",
+          "net_drain_per_minute": -10,
+          "minutes_to_target": 0,
+          "status": "at_target"
+        },
+        {
+          "name": "ingest",
+          "net_drain_per_minute": 0,
+          "minutes_to_target": null,
+          "status": "stalled"
+        }
+      ]
+    }
+  },
+  {
+    "id": 63,
+    "slug": "storage-invoice-allocation",
+    "title": "Storage Invoice Allocation",
+    "role": "FinOps Analyst",
+    "function": "allocate_storage_invoice",
+    "pitch": "Ripartisce tra i team una fattura di archiviazione in centesimi usando i byte attribuiti a ciascuno.",
+    "focus": "Confronta il criterio dei resti maggiori con il costo di misurare separatamente byte, richieste e trasferimenti.",
+    "sample": {
+      "invoice_cents": 1001,
+      "usage_bytes": {
+        "ingest": 300000000000,
+        "observability": 100000000000,
+        "reporting": 600000000000
+      }
+    },
+    "expected": {
+      "allocated_cents": {
+        "ingest": 300,
+        "observability": 100,
+        "reporting": 601
+      },
+      "unallocated_cents": 0
+    },
+    "edge": {
+      "invoice_cents": 1,
+      "usage_bytes": {
+        "team-b": 1000000000,
+        "team-a": 1000000000,
+        "team-c": 0
+      }
+    },
+    "edge_expected": {
+      "allocated_cents": {
+        "team-a": 1,
+        "team-b": 0,
+        "team-c": 0
+      },
+      "unallocated_cents": 0
+    }
+  },
+  {
+    "id": 64,
+    "slug": "cloud-invoice-variance",
+    "title": "Cloud Invoice Variance",
+    "role": "FinOps Analyst",
+    "function": "compare_cloud_invoices",
+    "pitch": "Confronta due fatture per servizio e mostra variazioni, voci nuove o rimosse e scostamenti oltre soglia.",
+    "focus": "Spiega quando una soglia assoluta in centesimi va affiancata a una soglia percentuale.",
+    "sample": {
+      "previous_cents": {
+        "compute": 220000,
+        "database": 50000,
+        "logging": 7500
+      },
+      "current_cents": {
+        "compute": 237500,
+        "logging": 7500,
+        "queue": 3000
+      },
+      "threshold_cents": 5000
+    },
+    "expected": {
+      "services": [
+        {
+          "service": "compute",
+          "previous_cents": 220000,
+          "current_cents": 237500,
+          "delta_cents": 17500,
+          "status": "increase",
+          "flagged": true
+        },
+        {
+          "service": "database",
+          "previous_cents": 50000,
+          "current_cents": 0,
+          "delta_cents": -50000,
+          "status": "removed",
+          "flagged": true
+        },
+        {
+          "service": "logging",
+          "previous_cents": 7500,
+          "current_cents": 7500,
+          "delta_cents": 0,
+          "status": "unchanged",
+          "flagged": false
+        },
+        {
+          "service": "queue",
+          "previous_cents": 0,
+          "current_cents": 3000,
+          "delta_cents": 3000,
+          "status": "new",
+          "flagged": false
+        }
+      ],
+      "total_delta_cents": -29500
+    },
+    "edge": {
+      "previous_cents": {
+        "transfer": 12000,
+        "cache": 9000
+      },
+      "current_cents": {
+        "transfer": 7000,
+        "cache": 4000
+      },
+      "threshold_cents": 5000
+    },
+    "edge_expected": {
+      "services": [
+        {
+          "service": "cache",
+          "previous_cents": 9000,
+          "current_cents": 4000,
+          "delta_cents": -5000,
+          "status": "decrease",
+          "flagged": false
+        },
+        {
+          "service": "transfer",
+          "previous_cents": 12000,
+          "current_cents": 7000,
+          "delta_cents": -5000,
+          "status": "decrease",
+          "flagged": false
+        }
+      ],
+      "total_delta_cents": -10000
+    }
+  },
+  {
+    "id": 65,
+    "slug": "fleet-headroom-check",
+    "title": "Fleet Headroom Check",
+    "role": "Infrastructure Engineer",
+    "function": "calculate_fleet_headroom",
+    "pitch": "Calcola la capacità residua di ogni gruppo dopo la perdita del nodo attivo più capiente.",
+    "focus": "Spiega come la distribuzione del carico e i guasti correlati possono rendere insufficiente il margine aggregato.",
+    "sample": {
+      "fleets": [
+        {
+          "name": "payments",
+          "active_node_units": [
+            90,
+            110,
+            100
+          ],
+          "reserved_units": 185
+        },
+        {
+          "name": "legacy",
+          "active_node_units": [
+            60,
+            40
+          ],
+          "reserved_units": 50
+        }
+      ]
+    },
+    "expected": {
+      "fleets": [
+        {
+          "name": "legacy",
+          "capacity_units": 100,
+          "after_largest_node_loss_units": 40,
+          "headroom_units": -10,
+          "can_lose_one_node": false
+        },
+        {
+          "name": "payments",
+          "capacity_units": 300,
+          "after_largest_node_loss_units": 190,
+          "headroom_units": 5,
+          "can_lose_one_node": true
+        }
+      ]
+    },
+    "edge": {
+      "fleets": [
+        {
+          "name": "empty",
+          "active_node_units": [],
+          "reserved_units": 0
+        },
+        {
+          "name": "singleton",
+          "active_node_units": [
+            25
+          ],
+          "reserved_units": 5
+        }
+      ]
+    },
+    "edge_expected": {
+      "fleets": [
+        {
+          "name": "empty",
+          "capacity_units": 0,
+          "after_largest_node_loss_units": 0,
+          "headroom_units": 0,
+          "can_lose_one_node": false
+        },
+        {
+          "name": "singleton",
+          "capacity_units": 25,
+          "after_largest_node_loss_units": 0,
+          "headroom_units": -5,
+          "can_lose_one_node": false
+        }
+      ]
+    }
+  },
+  {
+    "id": 66,
+    "slug": "skill-based-ticket-assignment",
+    "title": "Skill Based Ticket Assignment",
+    "role": "Service Desk Lead",
+    "function": "assign_tickets_by_capacity",
+    "pitch": "Assegna i ticket in ordine di priorità in base alle competenze richieste e alla capacità residua dei tecnici.",
+    "focus": "Spiega quando una scelta locale sul carico percentuale può sottrarre capacità a una competenza rara.",
+    "sample": {
+      "agents": [
+        {
+          "id": "desk-a",
+          "current_units": 6,
+          "capacity_units": 10,
+          "skills": [
+            "desktop",
+            "network"
+          ]
+        },
+        {
+          "id": "desk-b",
+          "current_units": 2,
+          "capacity_units": 8,
+          "skills": [
+            "desktop"
+          ]
+        },
+        {
+          "id": "desk-c",
+          "current_units": 3,
+          "capacity_units": 6,
+          "skills": [
+            "network"
+          ]
+        }
+      ],
+      "tickets": [
+        {
+          "id": "T04",
+          "priority": 2,
+          "skill": "desktop",
+          "effort_units": 3
+        },
+        {
+          "id": "T02",
+          "priority": 2,
+          "skill": "desktop",
+          "effort_units": 4
+        },
+        {
+          "id": "T01",
+          "priority": 1,
+          "skill": "network",
+          "effort_units": 3
+        },
+        {
+          "id": "T03",
+          "priority": 3,
+          "skill": "storage",
+          "effort_units": 1
+        }
+      ]
+    },
+    "expected": {
+      "assignments": [
+        {
+          "ticket": "T01",
+          "agent": "desk-a"
+        },
+        {
+          "ticket": "T02",
+          "agent": "desk-b"
+        }
+      ],
+      "unassigned": [
+        {
+          "ticket": "T04",
+          "reason": "capacity"
+        },
+        {
+          "ticket": "T03",
+          "reason": "skill_gap"
+        }
+      ],
+      "final_load_units": {
+        "desk-a": 9,
+        "desk-b": 6,
+        "desk-c": 3
+      }
+    },
+    "edge": {
+      "agents": [
+        {
+          "id": "desk-a",
+          "current_units": 0,
+          "capacity_units": 6,
+          "skills": [
+            "desktop"
+          ]
+        },
+        {
+          "id": "desk-b",
+          "current_units": 1,
+          "capacity_units": 8,
+          "skills": [
+            "desktop"
+          ]
+        }
+      ],
+      "tickets": [
+        {
+          "id": "T05",
+          "priority": 1,
+          "skill": "desktop",
+          "effort_units": 3
+        },
+        {
+          "id": "T06",
+          "priority": 1,
+          "skill": "desktop",
+          "effort_units": 3
+        }
+      ]
+    },
+    "edge_expected": {
+      "assignments": [
+        {
+          "ticket": "T05",
+          "agent": "desk-a"
+        },
+        {
+          "ticket": "T06",
+          "agent": "desk-b"
+        }
+      ],
+      "unassigned": [],
+      "final_load_units": {
+        "desk-a": 3,
+        "desk-b": 4
+      }
+    }
+  },
+  {
+    "id": 67,
+    "slug": "hardware-stockroom-reorders",
+    "title": "Hardware Stockroom Reorder Planner",
+    "role": "IT Asset Analyst",
+    "function": "plan_hardware_reorders",
+    "pitch": "Calcola il riordino per articolo da scorte, riserve, domanda attesa, tempi di consegna e confezioni.",
+    "focus": "Spiega come rivedresti scorta di sicurezza e arrivi confermati se i tempi di consegna fossero instabili.",
+    "sample": {
+      "as_of": "2026-08-03",
+      "parts": [
+        {
+          "sku": "SSD-960",
+          "on_hand": 18,
+          "reserved": 3,
+          "lead_days": 5,
+          "daily_demand": 2,
+          "safety_stock": 12,
+          "pack_size": 5,
+          "inbound": [
+            {
+              "units": 4,
+              "eta": "2026-08-08"
+            },
+            {
+              "units": 20,
+              "eta": "2026-08-09"
+            }
+          ]
+        },
+        {
+          "sku": "CABLE-C",
+          "on_hand": 20,
+          "reserved": 2,
+          "lead_days": 3,
+          "daily_demand": 1,
+          "safety_stock": 5,
+          "pack_size": 10,
+          "inbound": []
+        }
+      ]
+    },
+    "expected": {
+      "items": [
+        {
+          "sku": "CABLE-C",
+          "inbound_in_time": 0,
+          "projected_units": 15,
+          "reorder_units": 0
+        },
+        {
+          "sku": "SSD-960",
+          "inbound_in_time": 4,
+          "projected_units": 9,
+          "reorder_units": 5
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-08-03",
+      "parts": [
+        {
+          "sku": "PSU-450",
+          "on_hand": 3,
+          "reserved": 4,
+          "lead_days": 2,
+          "daily_demand": 1,
+          "safety_stock": 3,
+          "pack_size": 4,
+          "inbound": [
+            {
+              "units": 8,
+              "eta": "2026-08-02"
+            },
+            {
+              "units": 2,
+              "eta": "2026-08-03"
+            }
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "items": [
+        {
+          "sku": "PSU-450",
+          "inbound_in_time": 2,
+          "projected_units": -1,
+          "reorder_units": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": 68,
+    "slug": "service-dependency-impact",
+    "title": "Service Dependency Impact",
+    "role": "Service Operations Engineer",
+    "function": "map_dependency_impact",
+    "pitch": "Attraversa le dipendenze dichiarate per elencare i servizi a valle di un guasto e la loro distanza minima.",
+    "focus": "Spiega come dipendenze opzionali e fallback attivi possono cambiare l'impatto previsto dal grafo.",
+    "sample": {
+      "failed_service": "orders-db",
+      "dependencies": [
+        {
+          "service": "orders",
+          "depends_on": "orders-db"
+        },
+        {
+          "service": "report-worker",
+          "depends_on": "orders-db"
+        },
+        {
+          "service": "checkout",
+          "depends_on": "orders"
+        },
+        {
+          "service": "notifications",
+          "depends_on": "checkout"
+        },
+        {
+          "service": "notifications",
+          "depends_on": "orders"
+        },
+        {
+          "service": "inventory",
+          "depends_on": "stock-db"
+        }
+      ]
+    },
+    "expected": {
+      "failed_service": "orders-db",
+      "downstream": [
+        {
+          "service": "orders",
+          "distance": 1
+        },
+        {
+          "service": "report-worker",
+          "distance": 1
+        },
+        {
+          "service": "checkout",
+          "distance": 2
+        },
+        {
+          "service": "notifications",
+          "distance": 2
+        }
+      ]
+    },
+    "edge": {
+      "failed_service": "db",
+      "dependencies": [
+        {
+          "service": "db",
+          "depends_on": "worker"
+        },
+        {
+          "service": "api",
+          "depends_on": "db"
+        },
+        {
+          "service": "worker",
+          "depends_on": "api"
+        },
+        {
+          "service": "api",
+          "depends_on": "db"
+        }
+      ]
+    },
+    "edge_expected": {
+      "failed_service": "db",
+      "downstream": [
+        {
+          "service": "api",
+          "distance": 1
+        },
+        {
+          "service": "worker",
+          "distance": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": 69,
+    "slug": "software-license-seat-review",
+    "title": "Software License Seat Review",
+    "role": "IT Asset Analyst",
+    "function": "review_license_seats",
+    "pitch": "Confronta licenze acquistate e assegnate e individua le postazioni inattive candidabili al recupero.",
+    "focus": "Valuta come un'eccezione per postazioni di servizio bilancia risparmio e continuità operativa.",
+    "sample": {
+      "as_of": "2026-08-31",
+      "idle_days": 30,
+      "products": [
+        {
+          "name": "diagramming",
+          "entitled_seats": 2,
+          "assignments": [
+            {
+              "seat_id": "SEAT-03",
+              "assigned_on": "2026-05-01",
+              "last_used_on": "2026-08-01",
+              "protected": true
+            },
+            {
+              "seat_id": "SEAT-02",
+              "assigned_on": "2026-06-01",
+              "last_used_on": null
+            },
+            {
+              "seat_id": "SEAT-01",
+              "assigned_on": "2026-07-01",
+              "last_used_on": "2026-08-15"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "products": [
+        {
+          "name": "diagramming",
+          "entitled_seats": 2,
+          "assigned_seats": 3,
+          "available_seats": 0,
+          "overage_seats": 1,
+          "reclaimable_seats": [
+            "SEAT-02"
+          ],
+          "protected_idle_seats": [
+            "SEAT-03"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-08-31",
+      "idle_days": 30,
+      "products": [
+        {
+          "name": "remote-support",
+          "entitled_seats": 0,
+          "assignments": [
+            {
+              "seat_id": "SEAT-14",
+              "assigned_on": "2026-08-30",
+              "last_used_on": null
+            }
+          ]
+        },
+        {
+          "name": "deployment",
+          "entitled_seats": 5,
+          "assignments": []
+        }
+      ]
+    },
+    "edge_expected": {
+      "products": [
+        {
+          "name": "deployment",
+          "entitled_seats": 5,
+          "assigned_seats": 0,
+          "available_seats": 5,
+          "overage_seats": 0,
+          "reclaimable_seats": [],
+          "protected_idle_seats": []
+        },
+        {
+          "name": "remote-support",
+          "entitled_seats": 0,
+          "assigned_seats": 1,
+          "available_seats": 0,
+          "overage_seats": 1,
+          "reclaimable_seats": [],
+          "protected_idle_seats": []
+        }
+      ]
+    }
+  },
+  {
+    "id": 70,
+    "slug": "request-latency-rollup",
+    "title": "Request Latency Rollup",
+    "role": "Observability Engineer",
+    "function": "roll_up_request_latency",
+    "pitch": "Aggrega durate e codici HTTP per rotta e restituisce percentili, richieste lente ed errori del server.",
+    "focus": "Spiega perché la media dei percentili calcolati per nodo non ricostruisce il percentile globale.",
+    "sample": {
+      "slow_ms": 150,
+      "requests": [
+        {
+          "route": "/orders",
+          "duration_ms": 920,
+          "status": 503
+        },
+        {
+          "route": "/health",
+          "duration_ms": 5,
+          "status": 200
+        },
+        {
+          "route": "/orders",
+          "duration_ms": 22,
+          "status": 201
+        },
+        {
+          "route": "/orders",
+          "duration_ms": 150,
+          "status": 200
+        },
+        {
+          "route": "/orders",
+          "duration_ms": 14,
+          "status": 400
+        }
+      ]
+    },
+    "expected": {
+      "routes": [
+        {
+          "route": "/health",
+          "requests": 1,
+          "p50_ms": 5,
+          "p95_ms": 5,
+          "over_threshold": 0,
+          "http_5xx": 0
+        },
+        {
+          "route": "/orders",
+          "requests": 4,
+          "p50_ms": 22,
+          "p95_ms": 920,
+          "over_threshold": 1,
+          "http_5xx": 1
+        }
+      ]
+    },
+    "edge": {
+      "slow_ms": 250,
+      "requests": [
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 20,
+          "status": 200
+        },
+        {
+          "route": "/reports",
+          "duration_ms": 1800,
+          "status": 504
+        }
+      ]
+    },
+    "edge_expected": {
+      "routes": [
+        {
+          "route": "/reports",
+          "requests": 20,
+          "p50_ms": 20,
+          "p95_ms": 20,
+          "over_threshold": 1,
+          "http_5xx": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": 71,
+    "slug": "heartbeat-gap-scan",
+    "title": "Heartbeat Gap Scan",
+    "role": "Systems Operations Engineer",
+    "function": "find_heartbeat_gaps",
+    "pitch": "Confronta gli heartbeat registrati con la cadenza attesa e restituisce intervalli mancanti ed eventi fuori griglia.",
+    "focus": "Spiega quando una tolleranza intorno all'istante atteso assorbirebbe il jitter senza coprire un'interruzione.",
+    "sample": {
+      "from": "2026-03-10T00:00:00Z",
+      "until": "2026-03-10T00:30:00Z",
+      "interval_seconds": 300,
+      "observed": [
+        "2026-03-10T00:20:00Z",
+        "2026-03-10T00:00:00Z",
+        "2026-03-10T00:05:00Z",
+        "2026-03-10T00:05:00Z",
+        "2026-03-10T00:07:45Z",
+        "2026-03-10T00:25:00Z",
+        "2026-03-10T00:30:00Z"
+      ]
+    },
+    "expected": {
+      "expected": 6,
+      "observed": 4,
+      "off_schedule": 1,
+      "gaps": [
+        {
+          "from": "2026-03-10T00:10:00Z",
+          "until": "2026-03-10T00:20:00Z",
+          "missed": 2
+        }
+      ]
+    },
+    "edge": {
+      "from": "2026-03-10T04:30:00Z",
+      "until": "2026-03-10T04:45:00Z",
+      "interval_seconds": 300,
+      "observed": [
+        "2026-03-10T04:29:00Z"
+      ]
+    },
+    "edge_expected": {
+      "expected": 3,
+      "observed": 0,
+      "off_schedule": 0,
+      "gaps": [
+        {
+          "from": "2026-03-10T04:30:00Z",
+          "until": "2026-03-10T04:45:00Z",
+          "missed": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": 72,
+    "slug": "onboarding-kit-readiness",
+    "title": "Onboarding Kit Readiness",
+    "role": "IT Operations Technician",
+    "function": "calculate_onboarding_kits",
+    "pitch": "Calcola quanti kit di onboarding possono essere assemblati per sede dalle scorte e dalla distinta dei componenti.",
+    "focus": "Spiega quando trasferire componenti tra sedi per colmare una carenza e quale costo o ritardo confrontare.",
+    "sample": {
+      "recipe": {
+        "dock": 1,
+        "power-adapter": 1,
+        "usb-c-cable": 2
+      },
+      "stock_by_location": {
+        "EMEA": {
+          "dock": 3,
+          "power-adapter": 2,
+          "usb-c-cable": 4
+        },
+        "APAC": {
+          "dock": 4,
+          "power-adapter": 5,
+          "usb-c-cable": 5
+        }
+      },
+      "requested_kits": 5
+    },
+    "expected": {
+      "locations": [
+        {
+          "location": "APAC",
+          "ready_kits": 2,
+          "bottlenecks": [
+            "usb-c-cable"
+          ]
+        },
+        {
+          "location": "EMEA",
+          "ready_kits": 2,
+          "bottlenecks": [
+            "power-adapter",
+            "usb-c-cable"
+          ]
+        }
+      ],
+      "ready_kits": 4,
+      "kit_shortfall": 1
+    },
+    "edge": {
+      "recipe": {
+        "dock": 1,
+        "power-adapter": 1,
+        "usb-c-cable": 2
+      },
+      "stock_by_location": {
+        "APAC": {
+          "dock": 10,
+          "power-adapter": 10
+        },
+        "EMEA": {
+          "dock": 5,
+          "usb-c-cable": 12
+        }
+      },
+      "requested_kits": 1
+    },
+    "edge_expected": {
+      "locations": [
+        {
+          "location": "APAC",
+          "ready_kits": 0,
+          "bottlenecks": [
+            "usb-c-cable"
+          ]
+        },
+        {
+          "location": "EMEA",
+          "ready_kits": 0,
+          "bottlenecks": [
+            "power-adapter"
+          ]
+        }
+      ],
+      "ready_kits": 0,
+      "kit_shortfall": 1
+    }
+  },
+  {
+    "id": 73,
+    "slug": "global-support-coverage",
+    "title": "Global Support Coverage",
+    "role": "Service Desk Lead",
+    "function": "find_support_coverage_gaps",
+    "pitch": "Unisce turni di supporto con fusi orari diversi e indica i periodi senza copertura nella finestra richiesta.",
+    "focus": "Spiega perché gli offset espliciti permettono il confronto dei turni ma non generano ricorrenze con l'ora legale.",
+    "sample": {
+      "from": "2026-01-12T00:00:00Z",
+      "until": "2026-01-13T00:00:00Z",
+      "shifts": [
+        {
+          "team": "APAC",
+          "from": "2026-01-12T09:00:00+09:00",
+          "until": "2026-01-12T18:00:00+09:00"
+        },
+        {
+          "team": "EMEA",
+          "from": "2026-01-12T09:30:00+01:00",
+          "until": "2026-01-12T18:00:00+01:00"
+        },
+        {
+          "team": "Americas",
+          "from": "2026-01-12T12:30:00-05:00",
+          "until": "2026-01-12T19:00:00-05:00"
+        }
+      ]
+    },
+    "expected": {
+      "required_seconds": 86400,
+      "covered_seconds": 84600,
+      "gaps": [
+        {
+          "from": "2026-01-12T17:00:00Z",
+          "until": "2026-01-12T17:30:00Z",
+          "seconds": 1800
+        }
+      ]
+    },
+    "edge": {
+      "from": "2026-01-12T08:00:00Z",
+      "until": "2026-01-12T12:00:00Z",
+      "shifts": [
+        {
+          "team": "APAC",
+          "from": "2026-01-12T06:00:00Z",
+          "until": "2026-01-12T09:00:00Z"
+        },
+        {
+          "team": "EMEA",
+          "from": "2026-01-12T09:00:00Z",
+          "until": "2026-01-12T13:00:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "required_seconds": 14400,
+      "covered_seconds": 14400,
+      "gaps": []
+    }
+  },
+  {
+    "id": 74,
+    "slug": "runbook-staleness-review",
+    "title": "Runbook Staleness Review",
+    "role": "IT Operations Analyst",
+    "function": "review_runbook_staleness",
+    "pitch": "Individua le procedure operative da riesaminare usando l'età dell'ultima prova e soglie commisurate alla criticità.",
+    "focus": "Spiega quando una modifica al servizio dovrebbe anticipare una nuova prova rispetto alla scadenza.",
+    "sample": {
+      "as_of": "2026-06-30",
+      "max_test_age_days": {
+        "critical": 30,
+        "standard": 90
+      },
+      "runbooks": [
+        {
+          "id": "rate-limit",
+          "owner_team": "platform",
+          "criticality": "critical",
+          "last_tested": "2026-06-01"
+        },
+        {
+          "id": "export-repair",
+          "owner_team": "data-ops",
+          "criticality": "standard",
+          "last_tested": null
+        },
+        {
+          "id": "payments-failover",
+          "owner_team": "payments",
+          "criticality": "critical",
+          "last_tested": "2026-05-29"
+        }
+      ]
+    },
+    "expected": {
+      "runbooks": [
+        {
+          "id": "export-repair",
+          "owner_team": "data-ops",
+          "age_days": null,
+          "max_age_days": 90,
+          "status": "untested"
+        },
+        {
+          "id": "payments-failover",
+          "owner_team": "payments",
+          "age_days": 32,
+          "max_age_days": 30,
+          "status": "stale"
+        },
+        {
+          "id": "rate-limit",
+          "owner_team": "platform",
+          "age_days": 29,
+          "max_age_days": 30,
+          "status": "current"
+        }
+      ],
+      "needs_review": 2
+    },
+    "edge": {
+      "as_of": "2026-06-30",
+      "max_test_age_days": {
+        "critical": 7
+      },
+      "runbooks": [
+        {
+          "id": "switch-over",
+          "owner_team": "network",
+          "criticality": "critical",
+          "last_tested": "2026-07-01"
+        },
+        {
+          "id": "account-recovery",
+          "owner_team": "service-desk",
+          "criticality": "critical",
+          "last_tested": "2026-06-23"
+        }
+      ]
+    },
+    "edge_expected": {
+      "runbooks": [
+        {
+          "id": "account-recovery",
+          "owner_team": "service-desk",
+          "age_days": 7,
+          "max_age_days": 7,
+          "status": "current"
+        },
+        {
+          "id": "switch-over",
+          "owner_team": "network",
+          "age_days": -1,
+          "max_age_days": 7,
+          "status": "future_test"
+        }
+      ],
+      "needs_review": 1
+    }
+  },
+  {
+    "id": 75,
+    "slug": "data-quality-rule-gate",
+    "title": "Data Quality Rule Gate",
+    "role": "Data Quality Analyst",
+    "function": "evaluate_data_quality_gate",
+    "pitch": "Applica regole di presenza, unicità e tipo alle righe e restituisce errori puntuali e decisione di rilascio.",
+    "focus": "Spiega come scegliere tolleranze diverse per duplicati e valori assenti in base all'impatto sul report.",
+    "sample": {
+      "rows": [
+        {
+          "order_id": "INV-1",
+          "amount_cents": 100
+        },
+        {
+          "order_id": "INV-2",
+          "amount_cents": -20
+        },
+        {
+          "order_id": "INV-1",
+          "amount_cents": null
+        },
+        {
+          "amount_cents": true
+        }
+      ],
+      "rules": [
+        {
+          "id": "id-required",
+          "field": "order_id",
+          "check": "required",
+          "max_failures": 0
+        },
+        {
+          "id": "id-unique",
+          "field": "order_id",
+          "check": "unique",
+          "max_failures": 0
+        },
+        {
+          "id": "amount-type",
+          "field": "amount_cents",
+          "check": "nonnegative_integer",
+          "max_failures": 2
+        }
+      ]
+    },
+    "expected": {
+      "passed": false,
+      "rules": [
+        {
+          "id": "id-required",
+          "failing_row_indices": [
+            3
+          ],
+          "failure_count": 1,
+          "passed": false
+        },
+        {
+          "id": "id-unique",
+          "failing_row_indices": [
+            2
+          ],
+          "failure_count": 1,
+          "passed": false
+        },
+        {
+          "id": "amount-type",
+          "failing_row_indices": [
+            1,
+            3
+          ],
+          "failure_count": 2,
+          "passed": true
+        }
+      ]
+    },
+    "edge": {
+      "rows": [
+        {
+          "batch_id": 0,
+          "duration_ms": 0
+        },
+        {
+          "batch_id": false,
+          "duration_ms": null
+        },
+        {
+          "batch_id": 0,
+          "duration_ms": 5
+        }
+      ],
+      "rules": [
+        {
+          "id": "typed-id",
+          "field": "batch_id",
+          "check": "unique",
+          "max_failures": 1
+        },
+        {
+          "id": "duration",
+          "field": "duration_ms",
+          "check": "nonnegative_integer",
+          "max_failures": 0
+        }
+      ]
+    },
+    "edge_expected": {
+      "passed": true,
+      "rules": [
+        {
+          "id": "typed-id",
+          "failing_row_indices": [
+            2
+          ],
+          "failure_count": 1,
+          "passed": true
+        },
+        {
+          "id": "duration",
+          "failing_row_indices": [],
+          "failure_count": 0,
+          "passed": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "candidate_digest": "sha256:abababababababababababababababababababababababababababababababab",
+  "container": "checkout",
+  "gate": {
+    "min_tests": 2,
+    "namespace": "staging",
+    "min_canary_requests": 200,
+    "max_canary_error_bps": 50,
+    "max_canary_p95_ms": 250
+  }
+}
