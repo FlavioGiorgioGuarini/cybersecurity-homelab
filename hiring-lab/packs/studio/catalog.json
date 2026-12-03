@@ -1,0 +1,1454 @@
+[
+  {
+    "id": 76,
+    "slug": "runbook-map",
+    "title": "Runbook Map",
+    "function": "runbook_map",
+    "role": "Technical Operations Analyst",
+    "pitch": "Parte da una nota Markdown e individua procedure irraggiungibili, collegamenti interrotti e nomi ambigui.",
+    "focus": "Un collegamento con cartella parte dalla radice del vault, mentre un nome senza cartella resta ambiguo se compare in più note.",
+    "sample": {
+      "start": "Index.md",
+      "notes": {
+        "Index.md": "[[ops/Restore|restore]] e [[Checklist]]",
+        "ops/Restore.md": "[[Index#Top]] e [[Escalation]]",
+        "ops/Checklist.md": "",
+        "db/Checklist.md": ""
+      }
+    },
+    "expected": {
+      "reachable": [
+        "Index.md",
+        "ops/Restore.md"
+      ],
+      "unreachable": [
+        "db/Checklist.md",
+        "ops/Checklist.md"
+      ],
+      "missing": [
+        {
+          "from": "ops/Restore.md",
+          "target": "Escalation"
+        }
+      ],
+      "ambiguous": [
+        {
+          "from": "Index.md",
+          "target": "Checklist",
+          "candidates": [
+            "db/Checklist.md",
+            "ops/Checklist.md"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "start": "A.md",
+      "notes": {
+        "A.md": "~~~md\n[[Example]]\n~~~\n[[B]]",
+        "B.md": "[[A]]",
+        "Retired.md": ""
+      }
+    },
+    "edge_expected": {
+      "reachable": [
+        "A.md",
+        "B.md"
+      ],
+      "unreachable": [
+        "Retired.md"
+      ],
+      "missing": [],
+      "ambiguous": []
+    }
+  },
+  {
+    "id": 77,
+    "slug": "translation-contract",
+    "title": "Translation Contract",
+    "function": "translation_contract",
+    "role": "QA Engineer",
+    "pitch": "Confronta due dizionari di traduzione e localizza chiavi o segnaposto persi nella lingua di arrivo.",
+    "focus": "Il confronto conserva anche i campi annidati e ripetuti della sintassi format di Python, mentre la qualità linguistica richiede una revisione a parte.",
+    "sample": {
+      "base": {
+        "hello": "Hi {name}",
+        "cart": "{n} items",
+        "done": "OK"
+      },
+      "target": {
+        "hello": "Ciao {user}",
+        "cart": "{n} articoli",
+        "other": "Altro"
+      }
+    },
+    "expected": {
+      "missing_keys": [
+        "done"
+      ],
+      "extra_keys": [
+        "other"
+      ],
+      "field_changes": [
+        {
+          "key": "hello",
+          "missing": [
+            "name"
+          ],
+          "extra": [
+            "user"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "base": {
+        "hint": "{{x}} {a} {a}"
+      },
+      "target": {
+        "hint": "{a} {{x}}"
+      }
+    },
+    "edge_expected": {
+      "missing_keys": [],
+      "extra_keys": [],
+      "field_changes": [
+        {
+          "key": "hint",
+          "missing": [
+            "a"
+          ],
+          "extra": []
+        }
+      ]
+    }
+  },
+  {
+    "id": 78,
+    "slug": "ending-route-finder",
+    "title": "Ending Route Finder",
+    "function": "ending_routes",
+    "role": "Game QA Engineer",
+    "pitch": "Esplora scene e flag di un gioco narrativo e restituisce la sequenza di scelte più corta per ogni finale raggiungibile.",
+    "focus": "La stessa scena può richiedere più visite con flag diversi. Il grafo usa scelte di uguale costo e tratta i finali come stati terminali.",
+    "sample": {
+      "start": "hub",
+      "endings": [
+        "escape",
+        "stay",
+        "secret"
+      ],
+      "routes": [
+        {
+          "from": "hub",
+          "to": "hub",
+          "choice": "take key",
+          "sets": [
+            "key"
+          ]
+        },
+        {
+          "from": "hub",
+          "to": "escape",
+          "choice": "unlock",
+          "requires": [
+            "key"
+          ]
+        },
+        {
+          "from": "hub",
+          "to": "stay",
+          "choice": "wait"
+        }
+      ]
+    },
+    "expected": {
+      "shortest_choices": {
+        "stay": [
+          "wait"
+        ],
+        "escape": [
+          "take key",
+          "unlock"
+        ]
+      },
+      "unreachable_endings": [
+        "secret"
+      ]
+    },
+    "edge": {
+      "start": "home",
+      "endings": [
+        "home",
+        "away"
+      ],
+      "routes": [
+        {
+          "from": "home",
+          "to": "away",
+          "choice": "leave"
+        }
+      ]
+    },
+    "edge_expected": {
+      "shortest_choices": {
+        "home": []
+      },
+      "unreachable_endings": [
+        "away"
+      ]
+    }
+  },
+  {
+    "id": 79,
+    "slug": "mesh-buffer-map",
+    "title": "Mesh Buffer Map",
+    "function": "buffer_view_map",
+    "role": "Graphics Tools Developer",
+    "pitch": "Controlla byteOffset e byteLength di viste buffer glTF e misura byte coperti, condivisi o non referenziati.",
+    "focus": "Ogni byte condiviso conta una sola volta e può esserlo intenzionalmente, perciò allineamento e contenuto binario richiedono controlli separati.",
+    "sample": {
+      "buffers": [
+        32
+      ],
+      "views": [
+        {
+          "id": "pos",
+          "buffer": 0,
+          "byteLength": 16
+        },
+        {
+          "id": "aux",
+          "buffer": 0,
+          "byteOffset": 12,
+          "byteLength": 12
+        },
+        {
+          "id": "bad",
+          "buffer": 0,
+          "byteOffset": 30,
+          "byteLength": 4
+        }
+      ]
+    },
+    "expected": {
+      "outside_buffer": [
+        "bad"
+      ],
+      "covered_bytes": [
+        24
+      ],
+      "shared_reference_bytes": [
+        4
+      ],
+      "unreferenced_bytes": [
+        8
+      ]
+    },
+    "edge": {
+      "buffers": [
+        8,
+        4
+      ],
+      "views": [
+        {
+          "id": "x",
+          "buffer": 2,
+          "byteLength": 1
+        }
+      ]
+    },
+    "edge_expected": {
+      "outside_buffer": [
+        "x"
+      ],
+      "covered_bytes": [
+        0,
+        0
+      ],
+      "shared_reference_bytes": [
+        0,
+        0
+      ],
+      "unreferenced_bytes": [
+        8,
+        4
+      ]
+    }
+  },
+  {
+    "id": 80,
+    "slug": "audio-cue-clock",
+    "title": "Audio Cue Clock",
+    "function": "cue_clock",
+    "role": "Media Tools Developer",
+    "pitch": "Converte indici frame in posizioni campione e riporta l’errore di arrotondamento come frazione esatta.",
+    "focus": "Un frame a frequenza frazionaria può cadere tra due campioni. La regola arrotonda i mezzi verso il campione successivo.",
+    "sample": {
+      "fps": "30000/1001",
+      "sample_rate": 48000,
+      "cues": [
+        {
+          "id": "hit",
+          "frame": 1
+        },
+        {
+          "id": "tail",
+          "frame": 5
+        }
+      ]
+    },
+    "expected": {
+      "cues": [
+        {
+          "id": "hit",
+          "sample": 1602,
+          "rounding_samples": "2/5"
+        },
+        {
+          "id": "tail",
+          "sample": 8008,
+          "rounding_samples": "0"
+        }
+      ]
+    },
+    "edge": {
+      "fps": "2",
+      "sample_rate": 3,
+      "cues": [
+        {
+          "id": "half",
+          "frame": 1
+        }
+      ]
+    },
+    "edge_expected": {
+      "cues": [
+        {
+          "id": "half",
+          "sample": 2,
+          "rounding_samples": "1/2"
+        }
+      ]
+    }
+  },
+  {
+    "id": 81,
+    "slug": "handoff-overlap",
+    "title": "Handoff Overlap",
+    "function": "handoff_slots",
+    "role": "Technical Operations Analyst",
+    "pitch": "Incrocia turni espressi nei fusi IANA e restituisce gli slot UTC interamente coperti da tutti i team.",
+    "focus": "Il cambio di ora locale può spostare la sovrapposizione. I turni che attraversano la mezzanotte vanno divisi per giorno.",
+    "sample": {
+      "start": "2026-03-16T12:00:00+00:00",
+      "end": "2026-03-16T15:00:00+00:00",
+      "minutes": 60,
+      "teams": [
+        {
+          "zone": "Europe/Rome",
+          "weekdays": [
+            0
+          ],
+          "opens": "09:00",
+          "closes": "16:00"
+        },
+        {
+          "zone": "America/New_York",
+          "weekdays": [
+            0
+          ],
+          "opens": "09:00",
+          "closes": "17:00"
+        }
+      ]
+    },
+    "expected": {
+      "available_utc": [
+        "2026-03-16T13:00+00:00",
+        "2026-03-16T14:00+00:00"
+      ]
+    },
+    "edge": {
+      "start": "2026-03-29T00:00:00Z",
+      "end": "2026-03-29T02:00:00Z",
+      "minutes": 60,
+      "teams": [
+        {
+          "zone": "Europe/Rome",
+          "weekdays": [
+            6
+          ],
+          "opens": "02:00",
+          "closes": "03:00"
+        }
+      ]
+    },
+    "edge_expected": {
+      "available_utc": []
+    }
+  },
+  {
+    "id": 82,
+    "slug": "theme-contrast-bench",
+    "title": "Theme Contrast Bench",
+    "function": "contrast_pairs",
+    "role": "Accessibility QA Engineer",
+    "pitch": "Calcola il contrasto di coppie di colori RGB e verifica ogni risultato rispetto a una soglia configurabile.",
+    "focus": "La decisione usa il valore prima dell’arrotondamento. Il modello accetta solo colori opachi e uniformi.",
+    "sample": {
+      "target": 4.5,
+      "pairs": [
+        {
+          "id": "body",
+          "foreground": "#000000",
+          "background": "#ffffff"
+        },
+        {
+          "id": "caption",
+          "foreground": "#777777",
+          "background": "#ffffff"
+        }
+      ]
+    },
+    "expected": {
+      "pairs": [
+        {
+          "id": "body",
+          "ratio": 21.0,
+          "meets_target": true
+        },
+        {
+          "id": "caption",
+          "ratio": 4.478,
+          "meets_target": false
+        }
+      ]
+    },
+    "edge": {
+      "target": 1,
+      "pairs": [
+        {
+          "id": "same",
+          "foreground": "#abcabc",
+          "background": "#abcabc"
+        }
+      ]
+    },
+    "edge_expected": {
+      "pairs": [
+        {
+          "id": "same",
+          "ratio": 1.0,
+          "meets_target": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 83,
+    "slug": "subtitle-pace-desk",
+    "title": "Subtitle Pace Desk",
+    "function": "caption_pace",
+    "role": "Media Tools Developer",
+    "pitch": "Ordina sottotitoli con timecode e segnala sovrapposizioni temporali e righe che superano la velocità di lettura scelta.",
+    "focus": "La misura conta i punti di codice dopo la normalizzazione degli spazi. I gruppi grafici e le convenzioni di ogni lingua possono cambiare la lettura.",
+    "sample": {
+      "max_chars_s": 10,
+      "cues": [
+        {
+          "id": "b",
+          "start_ms": 900,
+          "end_ms": 1500,
+          "text": "Read this now"
+        },
+        {
+          "id": "a",
+          "start_ms": 0,
+          "end_ms": 1000,
+          "text": "Hi"
+        }
+      ]
+    },
+    "expected": {
+      "overlapping_cues": [
+        "b"
+      ],
+      "above_reading_rate": [
+        "b"
+      ]
+    },
+    "edge": {
+      "max_chars_s": 2,
+      "cues": [
+        {
+          "id": "a",
+          "start_ms": 0,
+          "end_ms": 1000,
+          "text": "OK"
+        },
+        {
+          "id": "b",
+          "start_ms": 1000,
+          "end_ms": 2000,
+          "text": "OK"
+        }
+      ]
+    },
+    "edge_expected": {
+      "overlapping_cues": [],
+      "above_reading_rate": []
+    }
+  },
+  {
+    "id": 84,
+    "slug": "form-label-ledger",
+    "title": "Form Label Ledger",
+    "function": "form_labels",
+    "role": "Accessibility QA Engineer",
+    "pitch": "Esamina un frammento HTML e restituisce i controlli senza etichetta esplicita, implicita o aria-label rilevata.",
+    "focus": "Un controllo segnalato può usare aria-labelledby o ricevere un nome a runtime. Il risultato orienta una verifica nel browser.",
+    "sample": {
+      "html": "<label for=\"mail\">Mail</label><input id=\"mail\"><textarea id=\"bio\"></textarea><input type=\"hidden\" id=\"token\">"
+    },
+    "expected": {
+      "inspected": 2,
+      "needs_label_review": [
+        "bio"
+      ]
+    },
+    "edge": {
+      "html": "<label>Nome <input></label><input aria-label=\"Search\"><input placeholder=\"Phone\">"
+    },
+    "edge_expected": {
+      "inspected": 3,
+      "needs_label_review": [
+        "control-3"
+      ]
+    }
+  },
+  {
+    "id": 85,
+    "slug": "binding-collision-desk",
+    "title": "Binding Collision Desk",
+    "function": "binding_conflicts",
+    "role": "Game QA Engineer",
+    "pitch": "Confronta combinazioni di tasti per contesto e trova azioni diverse assegnate allo stesso input.",
+    "focus": "La normalizzazione considera irrilevante l’ordine dei tasti. La simulazione copre un contesto alla volta.",
+    "sample": {
+      "bindings": [
+        {
+          "context": "game",
+          "chord": "Shift+F",
+          "action": "flash"
+        },
+        {
+          "context": "game",
+          "chord": "f+shift",
+          "action": "focus"
+        },
+        {
+          "context": "menu",
+          "chord": "F+SHIFT",
+          "action": "find"
+        }
+      ]
+    },
+    "expected": {
+      "conflicts": [
+        {
+          "context": "game",
+          "chord": "f+shift",
+          "actions": [
+            "flash",
+            "focus"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "bindings": [
+        {
+          "context": "game",
+          "chord": "X",
+          "action": "jump"
+        },
+        {
+          "context": "game",
+          "chord": "x",
+          "action": "jump"
+        }
+      ]
+    },
+    "edge_expected": {
+      "conflicts": []
+    }
+  },
+  {
+    "id": 86,
+    "slug": "basket-penny-split",
+    "title": "Basket Penny Split",
+    "function": "discount_split",
+    "role": "Commerce QA Engineer",
+    "pitch": "Ripartisce uno sconto in centesimi sulle righe del carrello e riconcilia esattamente il totale.",
+    "focus": "Il metodo dei resti maggiori assegna l’ultimo centesimo in base al resto e usa l’identificatore di riga per sciogliere le parità.",
+    "sample": {
+      "lines": {
+        "A": 100,
+        "B": 100,
+        "C": 100
+      },
+      "discount_cents": 10
+    },
+    "expected": {
+      "discount_by_line": {
+        "A": 4,
+        "B": 3,
+        "C": 3
+      },
+      "net_cents": 290
+    },
+    "edge": {
+      "lines": {
+        "gift": 0
+      },
+      "discount_cents": 0
+    },
+    "edge_expected": {
+      "discount_by_line": {
+        "gift": 0
+      },
+      "net_cents": 0
+    }
+  },
+  {
+    "id": 87,
+    "slug": "loyalty-event-replay",
+    "title": "Loyalty Event Replay",
+    "function": "loyalty_replay",
+    "role": "Commerce QA Engineer",
+    "pitch": "Ricalcola saldo e premi da eventi di accredito e riscatto, riconoscendo gli eventi ripetuti.",
+    "focus": "L’ordine del registro decide se un riscatto è coperto. Una ripetizione con lo stesso identificatore deve mantenere quantità e tipo.",
+    "sample": {
+      "threshold": 9,
+      "events": [
+        {
+          "id": "1",
+          "kind": "earn",
+          "qty": 10
+        },
+        {
+          "id": "1",
+          "kind": "earn",
+          "qty": 10
+        },
+        {
+          "id": "2",
+          "kind": "redeem",
+          "qty": 1
+        }
+      ]
+    },
+    "expected": {
+      "stamps": 1,
+      "available_rewards": 0,
+      "redeemed": 1,
+      "rejected": []
+    },
+    "edge": {
+      "threshold": 9,
+      "events": [
+        {
+          "id": "a",
+          "kind": "redeem",
+          "qty": 1
+        },
+        {
+          "id": "b",
+          "kind": "earn",
+          "qty": 9
+        },
+        {
+          "id": "a",
+          "kind": "redeem",
+          "qty": 1
+        }
+      ]
+    },
+    "edge_expected": {
+      "stamps": 9,
+      "available_rewards": 1,
+      "redeemed": 0,
+      "rejected": [
+        "a"
+      ]
+    }
+  },
+  {
+    "id": 88,
+    "slug": "sprite-shelf-planner",
+    "title": "Sprite Shelf Planner",
+    "function": "atlas_shelves",
+    "role": "Game Tools Developer",
+    "pitch": "Colloca sprite in un atlante a ripiani e restituisce coordinate, area utile e richieste rimaste fuori.",
+    "focus": "Il posizionamento conserva l’ordine e l’orientamento degli sprite. Cambiare l’ordine può recuperare spazio.",
+    "sample": {
+      "width": 8,
+      "height": 8,
+      "sprites": [
+        {
+          "id": "hero",
+          "w": 5,
+          "h": 3
+        },
+        {
+          "id": "gem",
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "tile",
+          "w": 6,
+          "h": 4
+        }
+      ]
+    },
+    "expected": {
+      "placements": [
+        {
+          "id": "hero",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gem",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "tile",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rejected": [],
+      "used_pixels": 45
+    },
+    "edge": {
+      "width": 5,
+      "height": 4,
+      "sprites": [
+        {
+          "id": "a",
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "b",
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "c",
+          "w": 1,
+          "h": 4
+        }
+      ]
+    },
+    "edge_expected": {
+      "placements": [
+        {
+          "id": "a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "c",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "rejected": [
+        "b"
+      ],
+      "used_pixels": 20
+    }
+  },
+  {
+    "id": 89,
+    "slug": "glyph-fallback-ledger",
+    "title": "Glyph Fallback Ledger",
+    "function": "glyph_fallback",
+    "role": "Localization QA Engineer",
+    "pitch": "Incrocia testo Unicode e intervalli dei font e mostra quale font copre ciascun carattere e quali caratteri mancano.",
+    "focus": "La copertura di un punto di codice è verificabile senza rendering. Legature e composizione di script complessi richiedono una prova visiva.",
+    "sample": {
+      "text": "Hi 猫🙂",
+      "fonts": [
+        {
+          "name": "Latin",
+          "ranges": [
+            [
+              32,
+              126
+            ]
+          ]
+        },
+        {
+          "name": "CJK",
+          "ranges": [
+            [
+              19968,
+              40959
+            ]
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "by_font": {
+        "Latin": [
+          "H",
+          "i"
+        ],
+        "CJK": [
+          "猫"
+        ]
+      },
+      "missing": [
+        "🙂"
+      ]
+    },
+    "edge": {
+      "text": "é é",
+      "fonts": [
+        {
+          "name": "LatinPlus",
+          "ranges": [
+            [
+              233,
+              233
+            ]
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "by_font": {
+        "LatinPlus": [
+          "é"
+        ]
+      },
+      "missing": []
+    }
+  },
+  {
+    "id": 90,
+    "slug": "locale-fallback-trace",
+    "title": "Locale Fallback Trace",
+    "function": "locale_chain",
+    "role": "Localization Engineer",
+    "pitch": "Applica preferenze linguistiche ordinate a un set di traduzioni disponibili e identifica la preferenza soddisfatta.",
+    "focus": "La politica riduce progressivamente i sottotag. Le preferenze devono arrivare già ordinate e il valore predefinito deve essere pubblicato.",
+    "sample": {
+      "available": [
+        "en",
+        "zh-Hans",
+        "it"
+      ],
+      "preferences": [
+        "ru",
+        "zh-Hans-CN",
+        "it"
+      ],
+      "default": "en"
+    },
+    "expected": {
+      "locale": "zh-Hans",
+      "matched": "zh-Hans-CN"
+    },
+    "edge": {
+      "available": [
+        "it",
+        "en"
+      ],
+      "preferences": [
+        "pt-BR"
+      ],
+      "default": "it"
+    },
+    "edge_expected": {
+      "locale": "it",
+      "matched": null
+    }
+  },
+  {
+    "id": 91,
+    "slug": "stereo-peak-report",
+    "title": "Stereo Peak Report",
+    "function": "peak_report",
+    "role": "Media Tools Developer",
+    "pitch": "Misura il picco per canale e localizza i campioni che raggiungono o superano il fondo scala.",
+    "focus": "Il picco dei campioni non misura loudness integrato o picchi tra campioni. Il silenzio produce un valore nullo in dBFS.",
+    "sample": {
+      "channels": {
+        "left": [
+          0,
+          -1,
+          0.5
+        ],
+        "right": [
+          0,
+          0.5,
+          -0.2
+        ]
+      }
+    },
+    "expected": {
+      "channels": {
+        "left": {
+          "peak_dbfs": 0.0,
+          "at_full_scale": [
+            1
+          ]
+        },
+        "right": {
+          "peak_dbfs": -6.02,
+          "at_full_scale": []
+        }
+      }
+    },
+    "edge": {
+      "channels": {
+        "mono": [
+          0,
+          0
+        ]
+      }
+    },
+    "edge_expected": {
+      "channels": {
+        "mono": {
+          "peak_dbfs": null,
+          "at_full_scale": []
+        }
+      }
+    }
+  },
+  {
+    "id": 92,
+    "slug": "zine-signature-planner",
+    "title": "Zine Signature Planner",
+    "function": "zine_imposition",
+    "role": "Production Tools Developer",
+    "pitch": "Trasforma il numero di pagine in un piano di stampa fronte e retro per un fascicolo piegato a sella.",
+    "focus": "Il piano assume un unico fascicolo con lettura da sinistra a destra. Margini e orientamento del duplex dipendono dalla stampante.",
+    "sample": {
+      "pages": 6
+    },
+    "expected": {
+      "blanks": 2,
+      "sheets_outside_first": [
+        {
+          "front": [
+            null,
+            1
+          ],
+          "back": [
+            2,
+            null
+          ]
+        },
+        {
+          "front": [
+            6,
+            3
+          ],
+          "back": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "pages": 1
+    },
+    "edge_expected": {
+      "blanks": 3,
+      "sheets_outside_first": [
+        {
+          "front": [
+            null,
+            1
+          ],
+          "back": [
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 93,
+    "slug": "asset-credit-roll",
+    "title": "Asset Credit Roll",
+    "function": "credit_manifest",
+    "role": "Release QA Engineer",
+    "pitch": "Ricostruisce i crediti dal sottoinsieme degli asset effettivamente usati e segnala le schede di provenienza incomplete.",
+    "focus": "Il manifest verifica la presenza dei campi dichiarati. La verifica dei diritti richiede di leggere le licenze originali.",
+    "sample": {
+      "used": [
+        "rain",
+        "wind",
+        "other"
+      ],
+      "assets": {
+        "rain": {
+          "creator": "Lab",
+          "license": "CC0",
+          "source": "synthetic:ambience"
+        },
+        "wind": {
+          "creator": "Lab",
+          "license": "CC0",
+          "source": "synthetic:ambience"
+        }
+      }
+    },
+    "expected": {
+      "credits": [
+        {
+          "creator": "Lab",
+          "license": "CC0",
+          "source": "synthetic:ambience",
+          "assets": [
+            "rain",
+            "wind"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "asset": "other",
+          "missing": [
+            "record"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "used": [
+        "icon",
+        "icon"
+      ],
+      "assets": {
+        "icon": {
+          "creator": "",
+          "source": "synthetic:icon"
+        }
+      }
+    },
+    "edge_expected": {
+      "credits": [],
+      "incomplete": [
+        {
+          "asset": "icon",
+          "missing": [
+            "creator",
+            "license"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 94,
+    "slug": "portable-archive-names",
+    "title": "Portable Archive Names",
+    "function": "archive_collisions",
+    "role": "Desktop QA Engineer",
+    "pitch": "Confronta i percorsi di un pacchetto e trova nomi che possono collidere dopo normalizzazione Unicode e confronto senza distinzione tra maiuscole e minuscole.",
+    "focus": "La politica simula i conflitti frequenti tra piattaforme. Le regole esatte dipendono dal file system e dalle opzioni del volume.",
+    "sample": {
+      "paths": [
+        "Art/Icon.png",
+        "art/icon.PNG",
+        "docs/guide.md"
+      ]
+    },
+    "expected": {
+      "collisions": [
+        {
+          "key": "art/icon.png",
+          "paths": [
+            "Art/Icon.png",
+            "art/icon.PNG"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "paths": [
+        "café.txt",
+        "café.txt",
+        "readme",
+        "readme"
+      ]
+    },
+    "edge_expected": {
+      "collisions": [
+        {
+          "key": "café.txt",
+          "paths": [
+            "café.txt",
+            "café.txt"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 95,
+    "slug": "savegame-migration-desk",
+    "title": "Savegame Migration Desk",
+    "function": "save_upgrade",
+    "role": "Game Tools Developer",
+    "pitch": "Migra tre versioni di un salvataggio convertendo inventario e checkpoint e mantenendo i campi aggiuntivi.",
+    "focus": "Ogni migrazione ha una direzione. Una versione già aggiornata deve conservare anche i campi che l’editor non conosce.",
+    "sample": {
+      "save": {
+        "version": 1,
+        "level": "pier",
+        "items": [
+          "key",
+          "coin",
+          "coin"
+        ],
+        "music": true
+      }
+    },
+    "expected": {
+      "migrations": 2,
+      "save": {
+        "version": 3,
+        "checkpoint": {
+          "scene": "pier"
+        },
+        "inventory": {
+          "coin": 2,
+          "key": 1
+        },
+        "music": true
+      }
+    },
+    "edge": {
+      "save": {
+        "version": 3,
+        "checkpoint": {
+          "scene": "bay"
+        },
+        "inventory": {},
+        "extra": "mod"
+      }
+    },
+    "edge_expected": {
+      "migrations": 0,
+      "save": {
+        "version": 3,
+        "checkpoint": {
+          "scene": "bay"
+        },
+        "inventory": {},
+        "extra": "mod"
+      }
+    }
+  },
+  {
+    "id": 96,
+    "slug": "stick-noise-envelope",
+    "title": "Stick Noise Envelope",
+    "function": "stick_noise",
+    "role": "Hardware QA Engineer",
+    "pitch": "Stima una zona morta candidata dalla distanza massima del joystick a riposo più un margine esplicito.",
+    "focus": "Un campione anomalo allarga la zona morta. Una seconda sessione può misurare il costo in sensibilità con il controller in uso.",
+    "sample": {
+      "idle_xy": [
+        [
+          0,
+          0
+        ],
+        [
+          0.03,
+          0.04
+        ]
+      ],
+      "margin": 0.02
+    },
+    "expected": {
+      "samples": 2,
+      "peak_idle_radius": 0.05,
+      "deadzone_candidate": 0.07
+    },
+    "edge": {
+      "idle_xy": [
+        [
+          0.8,
+          0.6
+        ]
+      ],
+      "margin": 0.1
+    },
+    "edge_expected": {
+      "samples": 1,
+      "peak_idle_radius": 1.0,
+      "deadzone_candidate": 1.0
+    }
+  },
+  {
+    "id": 97,
+    "slug": "render-sequence-gaps",
+    "title": "Render Sequence Gaps",
+    "function": "frame_continuity",
+    "role": "Media Tools Developer",
+    "pitch": "Ricostruisce gli intervalli di frame mancanti in un render e identifica duplicati o frame fuori intervallo.",
+    "focus": "La complessità dipende dai frame effettivamente osservati. Un buco molto grande viene rappresentato da una sola coppia di estremi.",
+    "sample": {
+      "first": 1001,
+      "last": 1008,
+      "frames": [
+        1001,
+        1002,
+        1002,
+        1005,
+        1008,
+        1010
+      ]
+    },
+    "expected": {
+      "missing_ranges": [
+        [
+          1003,
+          1004
+        ],
+        [
+          1006,
+          1007
+        ]
+      ],
+      "duplicates": [
+        1002
+      ],
+      "outside": [
+        1010
+      ]
+    },
+    "edge": {
+      "first": 1,
+      "last": 1000000,
+      "frames": []
+    },
+    "edge_expected": {
+      "missing_ranges": [
+        [
+          1,
+          1000000
+        ]
+      ],
+      "duplicates": [],
+      "outside": []
+    }
+  },
+  {
+    "id": 98,
+    "slug": "cut-list-conform",
+    "title": "Cut List Conform",
+    "function": "edit_conform",
+    "role": "Media Tools Developer",
+    "pitch": "Converte tagli sorgente in un montaggio sequenziale con posizioni di timeline e durata totale in frame.",
+    "focus": "Gli estremi finali sono esclusi. Le clip devono condividere il frame rate e il montaggio accetta tagli netti.",
+    "sample": {
+      "lengths": {
+        "a": 100,
+        "b": 50
+      },
+      "timeline_start": 1000,
+      "cuts": [
+        {
+          "clip": "a",
+          "in": 10,
+          "out": 22
+        },
+        {
+          "clip": "b",
+          "in": 48,
+          "out": 50
+        }
+      ]
+    },
+    "expected": {
+      "duration_frames": 14,
+      "events": [
+        {
+          "clip": "a",
+          "source": [
+            10,
+            22
+          ],
+          "record": [
+            1000,
+            1012
+          ]
+        },
+        {
+          "clip": "b",
+          "source": [
+            48,
+            50
+          ],
+          "record": [
+            1012,
+            1014
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "lengths": {
+        "a": 1
+      },
+      "cuts": [
+        {
+          "clip": "a",
+          "in": 0,
+          "out": 1
+        }
+      ]
+    },
+    "edge_expected": {
+      "duration_frames": 1,
+      "events": [
+        {
+          "clip": "a",
+          "source": [
+            0,
+            1
+          ],
+          "record": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 99,
+    "slug": "glossary-concordance",
+    "title": "Glossary Concordance",
+    "function": "glossary_coverage",
+    "role": "Technical Writer",
+    "pitch": "Indicizza un insieme di documenti e trova i termini di glossario presenti come parole o frasi complete.",
+    "focus": "La corrispondenza normalizza maiuscole e Unicode. Sinonimi e flessioni richiedono termini espliciti.",
+    "sample": {
+      "terms": [
+        "release gate",
+        "log",
+        "rollback"
+      ],
+      "documents": {
+        "A": "Release gate. Catalog available.",
+        "B": "LOG. Check release gate first."
+      }
+    },
+    "expected": {
+      "coverage": {
+        "release gate": [
+          "A",
+          "B"
+        ],
+        "log": [
+          "B"
+        ],
+        "rollback": []
+      },
+      "unused": [
+        "rollback"
+      ]
+    },
+    "edge": {
+      "terms": [
+        "café"
+      ],
+      "documents": {
+        "C": "CAFÉ!",
+        "D": "cafeteria"
+      }
+    },
+    "edge_expected": {
+      "coverage": {
+        "café": [
+          "C"
+        ]
+      },
+      "unused": []
+    }
+  },
+  {
+    "id": 100,
+    "slug": "decision-record-lineage",
+    "title": "Decision Record Lineage",
+    "function": "decision_history",
+    "role": "Developer Experience Engineer",
+    "pitch": "Segue i rinvii tra decisioni architetturali e identifica la decisione vigente, i riferimenti pendenti e gli eventuali cicli.",
+    "focus": "La catena registra una sola decisione sostitutiva per documento. Una decisione divisa in due richiede un modello con più successori.",
+    "sample": {
+      "superseded_by": {
+        "ADR1": "ADR2",
+        "ADR2": "ADR4",
+        "ADR4": null,
+        "ADR3": "ADR5"
+      }
+    },
+    "expected": {
+      "current": {
+        "ADR1": "ADR4",
+        "ADR2": "ADR4",
+        "ADR4": "ADR4"
+      },
+      "dangling_successor": {
+        "ADR3": "ADR5"
+      },
+      "cycle": {}
+    },
+    "edge": {
+      "superseded_by": {
+        "a": "b",
+        "b": "c",
+        "c": "b",
+        "d": null
+      }
+    },
+    "edge_expected": {
+      "current": {
+        "d": "d"
+      },
+      "dangling_successor": {},
+      "cycle": {
+        "a": [
+          "b",
+          "c"
+        ],
+        "b": [
+          "b",
+          "c"
+        ],
+        "c": [
+          "b",
+          "c"
+        ]
+      }
+    }
+  }
+]

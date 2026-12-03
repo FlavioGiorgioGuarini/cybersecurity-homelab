@@ -1,0 +1,14 @@
+{
+  "number": 42,
+  "result": "SUCCESS",
+  "actions": [
+    {
+      "parameters": [
+        {
+          "name": "ARTIFACT_DIGEST",
+          "value": "sha256:abababababababababababababababababababababababababababababababab"
+        }
+      ]
+    }
+  ]
+}
