@@ -45,3 +45,9 @@ Each project page shows the input, output, boundary case, source function and on
 ## Come leggerlo in italiano
 
 Per un colloquio porta il caso più vicino al lavoro offerto, esegui il comando e cambia un solo dato per volta. Nei quattro percorsi guidati puoi distinguere l'implementazione, i test e la decisione: leggi la funzione sorgente, riesegui il caso ordinario e quello limite, poi spiega perché l'output cambia.
+
+---
+
+## Copyright
+
+Copyright © 2026 Flavio Giorgio Guarini. All rights reserved. No copying, distribution, modification or commercial use without prior written authorization. See [LICENSE](../LICENSE).
