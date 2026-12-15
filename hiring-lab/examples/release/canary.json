@@ -1,0 +1,6 @@
+{
+  "artifact_digest": "sha256:abababababababababababababababababababababababababababababababab",
+  "requests": 200,
+  "errors": 1,
+  "p95_ms": 240
+}

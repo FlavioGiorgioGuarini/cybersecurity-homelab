@@ -1,0 +1,2286 @@
+[
+  {
+    "id": 26,
+    "slug": "release-evidence-gate",
+    "title": "Release Evidence Gate",
+    "pitch": "Collega build Jenkins, risultati JUnit, rollout OpenShift e misure canary allo stesso digest per decidere se promuoverlo.",
+    "role": "Release Engineer",
+    "function": "release_gate",
+    "sample": {
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "policy": {
+        "namespace": "checkout-preprod",
+        "min_tests": 120,
+        "min_canary_requests": 1000,
+        "max_canary_error_bps": 50,
+        "max_canary_p95_ms": 250
+      },
+      "jenkins": {
+        "build_id": "checkout-main-842",
+        "result": "SUCCESS",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f"
+      },
+      "junit": {
+        "build_id": "checkout-main-842",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+        "tests": 128,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 4
+      },
+      "rollout": {
+        "namespace": "checkout-preprod",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+        "generation": 19,
+        "observed_generation": 19,
+        "desired_replicas": 3,
+        "updated_replicas": 3,
+        "available_replicas": 3,
+        "condition": "AVAILABLE"
+      },
+      "canary": {
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+        "requests": 1600,
+        "errors": 4,
+        "p95_ms": 211
+      }
+    },
+    "expected": {
+      "decision": "PASS",
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "blockers": []
+    },
+    "edge": {
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "policy": {
+        "namespace": "checkout-preprod",
+        "min_tests": 120,
+        "min_canary_requests": 1000,
+        "max_canary_error_bps": 50,
+        "max_canary_p95_ms": 250
+      },
+      "jenkins": {
+        "build_id": "checkout-main-842",
+        "result": "SUCCESS",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f"
+      },
+      "junit": {
+        "build_id": "checkout-main-841",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+        "tests": 128,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 4
+      },
+      "rollout": {
+        "namespace": "checkout-preprod",
+        "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+        "generation": 19,
+        "observed_generation": 18,
+        "desired_replicas": 3,
+        "updated_replicas": 3,
+        "available_replicas": 3,
+        "condition": "AVAILABLE"
+      }
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "blockers": [
+        "junit_build_unverified",
+        "rollout_generation_unobserved",
+        "canary_missing"
+      ]
+    },
+    "focus": "Il digest lega gli output allo stesso artefatto, mentre la fiducia nella provenienza delle evidenze dipende dai sistemi che le raccolgono."
+  },
+  {
+    "id": 27,
+    "slug": "jenkins-critical-path",
+    "title": "Jenkins Critical Path",
+    "pitch": "Usa durate e dipendenze degli stage Jenkins per stimare il percorso critico e confrontarlo con la durata seriale.",
+    "role": "CI Engineer",
+    "function": "jenkins_critical_path",
+    "sample": {
+      "stages": [
+        {
+          "stage": "publish-image",
+          "seconds": 10,
+          "depends_on": [
+            "unit",
+            "integration"
+          ]
+        },
+        {
+          "stage": "integration",
+          "seconds": 110,
+          "depends_on": [
+            "build"
+          ]
+        },
+        {
+          "stage": "checkout",
+          "seconds": 12,
+          "depends_on": []
+        },
+        {
+          "stage": "unit",
+          "seconds": 51,
+          "depends_on": [
+            "build"
+          ]
+        },
+        {
+          "stage": "build",
+          "seconds": 48,
+          "depends_on": [
+            "checkout"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "critical_path": [
+        "checkout",
+        "build",
+        "integration",
+        "publish-image"
+      ],
+      "critical_seconds": 180,
+      "serial_seconds": 231
+    },
+    "edge": {
+      "stages": [
+        {
+          "stage": "lint",
+          "seconds": 10,
+          "depends_on": []
+        },
+        {
+          "stage": "unit",
+          "seconds": 10,
+          "depends_on": []
+        },
+        {
+          "stage": "bundle",
+          "seconds": 5,
+          "depends_on": [
+            "lint",
+            "unit"
+          ]
+        },
+        {
+          "stage": "reference-docs",
+          "seconds": 15,
+          "depends_on": []
+        }
+      ]
+    },
+    "edge_expected": {
+      "critical_path": [
+        "lint",
+        "bundle"
+      ],
+      "critical_seconds": 15,
+      "serial_seconds": 40
+    },
+    "focus": "Il percorso è una stima basata sulle dipendenze e trascura l'attesa per gli executor."
+  },
+  {
+    "id": 28,
+    "slug": "junit-retry-classifier",
+    "title": "JUnit Retry Classifier",
+    "pitch": "Raggruppa le sequenze di esiti JUnit per identificare successi, fallimenti e casi passati solo dopo un retry.",
+    "role": "QA Automation Engineer",
+    "function": "junit_retry_classification",
+    "sample": {
+      "cases": [
+        {
+          "case": "CartTest.emptyCart",
+          "attempts": [
+            "pass"
+          ]
+        },
+        {
+          "case": "CheckoutTest.savedCard",
+          "attempts": [
+            "error",
+            "pass"
+          ]
+        },
+        {
+          "case": "RefundTest.partialRefund",
+          "attempts": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "case": "ShippingTest.islandRates",
+          "attempts": [
+            "skip"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "passed": [
+        "CartTest.emptyCart"
+      ],
+      "recovered": [
+        "CheckoutTest.savedCard"
+      ],
+      "failed": [
+        "RefundTest.partialRefund"
+      ],
+      "skipped": [
+        "ShippingTest.islandRates"
+      ],
+      "inconclusive": [],
+      "retry_attempts": 2
+    },
+    "edge": {
+      "cases": [
+        {
+          "case": "InvoiceTest.pdfTax",
+          "attempts": [
+            "fail",
+            "skip"
+          ]
+        },
+        {
+          "case": "InvoiceTest.companyName",
+          "attempts": [
+            "skip",
+            "pass"
+          ]
+        },
+        {
+          "case": "InvoiceTest.currency",
+          "attempts": [
+            "error"
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "passed": [
+        "InvoiceTest.companyName"
+      ],
+      "recovered": [],
+      "failed": [
+        "InvoiceTest.currency"
+      ],
+      "skipped": [],
+      "inconclusive": [
+        "InvoiceTest.pdfTax"
+      ],
+      "retry_attempts": 2
+    },
+    "focus": "Un test recuperato dopo un retry segnala variabilità, ma serve confrontare più esecuzioni per attribuirla."
+  },
+  {
+    "id": 29,
+    "slug": "quarantine-expiry-audit",
+    "title": "Quarantine Expiry Audit",
+    "pitch": "Confronta scadenze e responsabili della quarantena dei test con una data di riferimento e segnala le voci da rivedere.",
+    "role": "QA Automation Engineer",
+    "function": "quarantine_expiry",
+    "sample": {
+      "as_of": "2026-12-03",
+      "notice_days": 7,
+      "entries": [
+        {
+          "case": "PaymentTest.wallet",
+          "expires_on": "2026-12-02",
+          "owner": "payments-qa"
+        },
+        {
+          "case": "StockTest.reserve",
+          "expires_on": "2026-12-10",
+          "owner": ""
+        },
+        {
+          "case": "RatesTest.holiday",
+          "expires_on": "2026-12-11",
+          "owner": "shipping-qa"
+        }
+      ]
+    },
+    "expected": {
+      "expired": [
+        "PaymentTest.wallet"
+      ],
+      "due_soon": [
+        "StockTest.reserve"
+      ],
+      "unowned": [
+        "StockTest.reserve"
+      ],
+      "requires_review": true
+    },
+    "edge": {
+      "as_of": "2026-12-03",
+      "notice_days": 0,
+      "entries": [
+        {
+          "case": "CatalogTest.slug",
+          "expires_on": "2026-12-03",
+          "owner": "catalog-qa"
+        }
+      ]
+    },
+    "edge_expected": {
+      "expired": [],
+      "due_soon": [
+        "CatalogTest.slug"
+      ],
+      "unowned": [],
+      "requires_review": false
+    },
+    "focus": "Il giorno di scadenza è compreso nel periodo di validità, una scelta da allineare al calendario del team."
+  },
+  {
+    "id": 30,
+    "slug": "duration-aware-test-shards",
+    "title": "Duration Aware Test Shards",
+    "pitch": "Assegna i test agli shard usando le durate storiche e mostra il carico stimato e i test senza misure.",
+    "role": "CI Engineer",
+    "function": "balance_test_shards",
+    "sample": {
+      "shards": 3,
+      "fallback_ms": 2500,
+      "tests": [
+        {
+          "test": "playwright.checkout",
+          "duration_ms": 9100
+        },
+        {
+          "test": "playwright.catalog",
+          "duration_ms": 7800
+        },
+        {
+          "test": "playwright.search",
+          "duration_ms": 5000
+        },
+        {
+          "test": "playwright.refund",
+          "duration_ms": 4300
+        },
+        {
+          "test": "playwright.profile",
+          "duration_ms": 2800
+        },
+        {
+          "test": "playwright.saved-address"
+        }
+      ]
+    },
+    "expected": {
+      "shards": [
+        {
+          "id": 1,
+          "estimated_ms": 11600,
+          "tests": [
+            "playwright.checkout",
+            "playwright.saved-address"
+          ]
+        },
+        {
+          "id": 2,
+          "estimated_ms": 10600,
+          "tests": [
+            "playwright.catalog",
+            "playwright.profile"
+          ]
+        },
+        {
+          "id": 3,
+          "estimated_ms": 9300,
+          "tests": [
+            "playwright.search",
+            "playwright.refund"
+          ]
+        }
+      ],
+      "makespan_ms": 11600,
+      "fallback_tests": [
+        "playwright.saved-address"
+      ]
+    },
+    "edge": {
+      "shards": 3,
+      "fallback_ms": 700,
+      "tests": [
+        {
+          "test": "address.country"
+        },
+        {
+          "test": "address.city",
+          "duration_ms": 700
+        }
+      ]
+    },
+    "edge_expected": {
+      "shards": [
+        {
+          "id": 1,
+          "estimated_ms": 700,
+          "tests": [
+            "address.city"
+          ]
+        },
+        {
+          "id": 2,
+          "estimated_ms": 700,
+          "tests": [
+            "address.country"
+          ]
+        },
+        {
+          "id": 3,
+          "estimated_ms": 0,
+          "tests": []
+        }
+      ],
+      "makespan_ms": 700,
+      "fallback_tests": [
+        "address.country"
+      ]
+    },
+    "focus": "L'assegnazione greedy è riproducibile, ma l'ordine ottimo può cambiare quando dominano i costi di avvio dei runner."
+  },
+  {
+    "id": 31,
+    "slug": "artifact-promotion-ledger",
+    "title": "Artifact Promotion Ledger",
+    "pitch": "Ricostruisce la promozione di un digest tra gli ambienti e segnala passaggi mancanti, fuori ordine o con un digest diverso.",
+    "role": "Release Engineer",
+    "function": "artifact_promotion_ledger",
+    "sample": {
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "required_order": [
+        "build",
+        "integration",
+        "preprod"
+      ],
+      "records": [
+        {
+          "stage": "preprod",
+          "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+          "completed_at": "2026-12-03T11:24:00+01:00"
+        },
+        {
+          "stage": "build",
+          "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+          "completed_at": "2026-12-03T10:00:00Z"
+        },
+        {
+          "stage": "integration",
+          "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+          "completed_at": "2026-12-03T10:14:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "missing_stages": [],
+      "digest_mismatches": [],
+      "out_of_order": [],
+      "unexpected_stages": []
+    },
+    "edge": {
+      "candidate_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+      "required_order": [
+        "build",
+        "integration",
+        "preprod"
+      ],
+      "records": [
+        {
+          "stage": "build",
+          "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+          "completed_at": "2026-12-03T10:00:00Z"
+        },
+        {
+          "stage": "preprod",
+          "artifact_digest": "sha256:712bb3e0712bb3e0712bb3e0712bb3e0712bb3e0712bb3e0712bb3e0712bb3e0",
+          "completed_at": "2026-12-03T10:59:00+01:00"
+        },
+        {
+          "stage": "benchmark",
+          "artifact_digest": "sha256:a8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41fa8c9d41f",
+          "completed_at": "2026-12-03T10:15:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "missing_stages": [
+        "integration"
+      ],
+      "digest_mismatches": [
+        "preprod"
+      ],
+      "out_of_order": [
+        "preprod"
+      ],
+      "unexpected_stages": [
+        "benchmark"
+      ]
+    },
+    "focus": "Il registro usa la cronologia dichiarata dalle fonti, quindi gli orologi delle fonti devono essere sincronizzati."
+  },
+  {
+    "id": 32,
+    "slug": "change-window-guard",
+    "title": "Change Window Guard",
+    "pitch": "Verifica con timestamp espliciti che una release cada interamente in una finestra approvata e fuori dai blocchi.",
+    "role": "Release Coordinator",
+    "function": "change_window_guard",
+    "sample": {
+      "start": "2026-12-03T10:30:00+01:00",
+      "end": "2026-12-03T10:00:00Z",
+      "windows": [
+        {
+          "name": "Rome release window",
+          "type": "approved",
+          "start": "2026-12-03T10:00:00+01:00",
+          "end": "2026-12-03T12:00:00+01:00"
+        },
+        {
+          "name": "Payment rehearsal",
+          "type": "blackout",
+          "start": "2026-12-03T10:00:00Z",
+          "end": "2026-12-03T10:20:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ALLOW",
+      "covering_windows": [
+        "Rome release window"
+      ],
+      "blackout_conflicts": []
+    },
+    "edge": {
+      "start": "2026-12-03T11:15:00+01:00",
+      "end": "2026-12-03T11:45:00+01:00",
+      "windows": [
+        {
+          "name": "Rome release window",
+          "type": "approved",
+          "start": "2026-12-03T10:00:00+01:00",
+          "end": "2026-12-03T12:00:00+01:00"
+        },
+        {
+          "name": "Payment rehearsal",
+          "type": "blackout",
+          "start": "2026-12-03T10:00:00Z",
+          "end": "2026-12-03T10:20:00Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "covering_windows": [
+        "Rome release window"
+      ],
+      "blackout_conflicts": [
+        "Payment rehearsal"
+      ]
+    },
+    "focus": "Gli intervalli con estremo finale escluso permettono cambi consecutivi, con l'eventuale margine operativo definito nel calendario."
+  },
+  {
+    "id": 33,
+    "slug": "canary-error-budget-comparison",
+    "title": "Canary Error Budget Comparison",
+    "pitch": "Confronta gli errori canary con quelli della baseline e decide se promuovere, bloccare o raccogliere più richieste.",
+    "role": "Site Reliability Engineer",
+    "function": "canary_budget_comparison",
+    "sample": {
+      "min_requests_each": 2000,
+      "max_increase_bps": 15,
+      "max_canary_bps": 50,
+      "baseline": {
+        "requests": 5000,
+        "errors": 10
+      },
+      "canary": {
+        "requests": 4000,
+        "errors": 16
+      }
+    },
+    "expected": {
+      "decision": "BLOCK",
+      "low_volume": [],
+      "breaches": [
+        "baseline_regression"
+      ],
+      "rates_bps_ceil": {
+        "baseline": 20,
+        "canary": 40
+      },
+      "increase_bps_ceil": 20
+    },
+    "edge": {
+      "min_requests_each": 2000,
+      "max_increase_bps": 15,
+      "max_canary_bps": 50,
+      "baseline": {
+        "requests": 3000,
+        "errors": 3
+      },
+      "canary": {
+        "requests": 0,
+        "errors": 0
+      }
+    },
+    "edge_expected": {
+      "decision": "HOLD",
+      "low_volume": [
+        "canary"
+      ],
+      "breaches": [],
+      "rates_bps_ceil": {
+        "baseline": 10,
+        "canary": null
+      },
+      "increase_bps_ceil": null
+    },
+    "focus": "La numerosità minima è una soglia operativa e non stima l'incertezza statistica della differenza osservata."
+  },
+  {
+    "id": 34,
+    "slug": "blue-green-traffic-rehearsal",
+    "title": "Blue Green Traffic Rehearsal",
+    "pitch": "Simula i pesi di traffico tra versione stabile e candidata e segnala salti, pesi incoerenti e backend non pronti.",
+    "role": "Platform Engineer",
+    "function": "blue_green_plan",
+    "sample": {
+      "max_step_pct": 25,
+      "ready_backends": [
+        "stable",
+        "candidate"
+      ],
+      "stages": [
+        {
+          "name": "pilot",
+          "stable_pct": 75,
+          "candidate_pct": 25
+        },
+        {
+          "name": "half",
+          "stable_pct": 50,
+          "candidate_pct": 50
+        },
+        {
+          "name": "regional",
+          "stable_pct": 25,
+          "candidate_pct": 75
+        },
+        {
+          "name": "full",
+          "stable_pct": 0,
+          "candidate_pct": 100
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "violations": [],
+      "final_candidate_pct": 100
+    },
+    "edge": {
+      "max_step_pct": 25,
+      "ready_backends": [
+        "stable"
+      ],
+      "stages": [
+        {
+          "name": "pilot",
+          "stable_pct": 80,
+          "candidate_pct": 20
+        },
+        {
+          "name": "regional",
+          "stable_pct": 30,
+          "candidate_pct": 80
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "violations": [
+        {
+          "stage": "pilot",
+          "reason": "candidate_backend_not_ready"
+        },
+        {
+          "stage": "regional",
+          "reason": "weights_must_sum_to_100"
+        },
+        {
+          "stage": "regional",
+          "reason": "candidate_step_too_large"
+        },
+        {
+          "stage": "regional",
+          "reason": "candidate_backend_not_ready"
+        },
+        {
+          "stage": "regional",
+          "reason": "candidate_share_must_finish_at_100"
+        }
+      ],
+      "final_candidate_pct": 80
+    },
+    "focus": "La simulazione usa uno snapshot di readiness e va rieseguita con dati freschi prima del cambio di traffico."
+  },
+  {
+    "id": 35,
+    "slug": "rollback-signal-replay",
+    "title": "Rollback Signal Replay",
+    "pitch": "Rigioca la serie di errori e latenza per individuare il primo istante in cui una regola di rollback sarebbe scattata.",
+    "role": "Site Reliability Engineer",
+    "function": "rollback_signal_replay",
+    "sample": {
+      "consecutive_breaches": 2,
+      "min_requests": 100,
+      "max_gap_seconds": 85,
+      "max_error_bps": 100,
+      "max_p95_ms": 250,
+      "samples": [
+        {
+          "at": "2026-12-03T10:03:00Z",
+          "requests": 1000,
+          "errors": 3,
+          "p95_ms": 210
+        },
+        {
+          "at": "2026-12-03T10:02:00Z",
+          "requests": 1000,
+          "errors": 8,
+          "p95_ms": 260
+        },
+        {
+          "at": "2026-12-03T10:01:00Z",
+          "requests": 1000,
+          "errors": 18,
+          "p95_ms": 210
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ROLLBACK",
+      "triggered_at": "2026-12-03T10:02:00Z",
+      "evaluated_samples": 3,
+      "current_breach_streak": 0
+    },
+    "edge": {
+      "consecutive_breaches": 2,
+      "min_requests": 100,
+      "max_gap_seconds": 85,
+      "max_error_bps": 100,
+      "max_p95_ms": 250,
+      "samples": [
+        {
+          "at": "2026-12-03T10:01:00Z",
+          "requests": 100,
+          "errors": 2,
+          "p95_ms": 210
+        },
+        {
+          "at": "2026-12-03T10:02:00Z",
+          "requests": 10,
+          "errors": 2,
+          "p95_ms": 810
+        },
+        {
+          "at": "2026-12-03T10:03:00Z",
+          "requests": 100,
+          "errors": 1,
+          "p95_ms": 270
+        },
+        {
+          "at": "2026-12-03T10:05:00Z",
+          "requests": 100,
+          "errors": 1,
+          "p95_ms": 270
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "MONITOR",
+      "triggered_at": null,
+      "evaluated_samples": 3,
+      "current_breach_streak": 1
+    },
+    "focus": "Richiedere più campioni anomali riduce la sensibilità ai picchi brevi e ritarda il rilevamento delle regressioni persistenti."
+  },
+  {
+    "id": 36,
+    "slug": "openshift-rollout-triage",
+    "title": "OpenShift Rollout Triage",
+    "pitch": "Legge repliche, generazione osservata e motivi dei pod di uno snapshot OpenShift per classificare lo stato del rollout.",
+    "role": "Platform Engineer",
+    "function": "openshift_rollout_triage",
+    "sample": {
+      "deployment": {
+        "desired_replicas": 4,
+        "updated_replicas": 4,
+        "available_replicas": 2,
+        "generation": 27,
+        "observed_generation": 27,
+        "progress_deadline_exceeded": false,
+        "replicas": 4
+      },
+      "candidate_pods": [
+        {
+          "pod": "catalog-q2h4g",
+          "reason": "ImagePullBackOff"
+        },
+        {
+          "pod": "catalog-df924",
+          "reason": "Unschedulable"
+        },
+        {
+          "pod": "catalog-hrt60",
+          "reason": "Running"
+        }
+      ]
+    },
+    "expected": {
+      "status": "INVESTIGATE_PODS",
+      "missing_updated_replicas": 0,
+      "missing_available_replicas": 2,
+      "pod_reason_counts": {
+        "ImagePullBackOff": 1,
+        "Unschedulable": 1
+      }
+    },
+    "edge": {
+      "deployment": {
+        "desired_replicas": 4,
+        "updated_replicas": 4,
+        "available_replicas": 4,
+        "generation": 27,
+        "observed_generation": 26,
+        "progress_deadline_exceeded": false,
+        "replicas": 4
+      },
+      "candidate_pods": []
+    },
+    "edge_expected": {
+      "status": "AWAITING_CONTROLLER",
+      "missing_updated_replicas": 0,
+      "missing_available_replicas": 0,
+      "pod_reason_counts": {}
+    },
+    "focus": "I motivi aggregati dei pod restringono la diagnosi, mentre la causa completa richiede gli eventi e i log originali."
+  },
+  {
+    "id": 37,
+    "slug": "surge-capacity-audit",
+    "title": "Surge Capacity Audit",
+    "pitch": "Calcola quante repliche aggiuntive entrano sui nodi eleggibili a partire da CPU e memoria residue per nodo.",
+    "role": "Platform Engineer",
+    "function": "surge_capacity_audit",
+    "sample": {
+      "pod_request": {
+        "cpu_m": 600,
+        "memory_mib": 512
+      },
+      "required_surge_replicas": 3,
+      "nodes": [
+        {
+          "node": "worker-a",
+          "eligible": true,
+          "free_cpu_m": 1800,
+          "free_memory_mib": 1100
+        },
+        {
+          "node": "worker-b",
+          "eligible": true,
+          "free_cpu_m": 1000,
+          "free_memory_mib": 3000
+        },
+        {
+          "node": "worker-c",
+          "eligible": false,
+          "free_cpu_m": 6000,
+          "free_memory_mib": 10000
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "replica_slots": 3,
+      "shortfall": 0,
+      "slots_by_node": {
+        "worker-a": 2,
+        "worker-b": 1
+      },
+      "ineligible_nodes": [
+        "worker-c"
+      ]
+    },
+    "edge": {
+      "pod_request": {
+        "cpu_m": 600,
+        "memory_mib": 512
+      },
+      "required_surge_replicas": 1,
+      "nodes": [
+        {
+          "node": "worker-a",
+          "eligible": true,
+          "free_cpu_m": 1000,
+          "free_memory_mib": 256
+        },
+        {
+          "node": "worker-b",
+          "eligible": true,
+          "free_cpu_m": 400,
+          "free_memory_mib": 1900
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "replica_slots": 0,
+      "shortfall": 1,
+      "slots_by_node": {
+        "worker-a": 0,
+        "worker-b": 0
+      },
+      "ineligible_nodes": []
+    },
+    "focus": "La stima tratta le repliche come identiche e richiede che gli altri vincoli di scheduling siano già inclusi nell'eleggibilità dei nodi."
+  },
+  {
+    "id": 38,
+    "slug": "drain-disruption-plan",
+    "title": "Drain Disruption Plan",
+    "pitch": "Confronta le repliche pronte coinvolte in un drain simultaneo con le interruzioni autorizzate per workload.",
+    "role": "Platform Engineer",
+    "function": "drain_disruption_plan",
+    "sample": {
+      "drain_nodes": [
+        "worker-a",
+        "worker-b"
+      ],
+      "budgets": [
+        {
+          "workload": "checkout",
+          "disruptions_allowed": 1
+        },
+        {
+          "workload": "catalog",
+          "disruptions_allowed": 1
+        }
+      ],
+      "pods": [
+        {
+          "pod": "checkout-a",
+          "workload": "checkout",
+          "node": "worker-a",
+          "ready": true
+        },
+        {
+          "pod": "checkout-b",
+          "workload": "checkout",
+          "node": "worker-b",
+          "ready": true
+        },
+        {
+          "pod": "checkout-c",
+          "workload": "checkout",
+          "node": "worker-c",
+          "ready": true
+        },
+        {
+          "pod": "catalog-b",
+          "workload": "catalog",
+          "node": "worker-b",
+          "ready": true
+        },
+        {
+          "pod": "catalog-a",
+          "workload": "catalog",
+          "node": "worker-a",
+          "ready": false
+        }
+      ]
+    },
+    "expected": {
+      "decision": "BLOCK",
+      "disruptions_by_workload": {
+        "catalog": 1,
+        "checkout": 2
+      },
+      "unready_pods_on_drain_nodes": [
+        "catalog-a"
+      ],
+      "blockers": [
+        {
+          "workload": "checkout",
+          "additional_disruptions": 2,
+          "allowed": 1
+        }
+      ]
+    },
+    "edge": {
+      "drain_nodes": [
+        "worker-b"
+      ],
+      "budgets": [],
+      "pods": [
+        {
+          "pod": "catalog-b",
+          "workload": "catalog",
+          "node": "worker-b",
+          "ready": true
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "disruptions_by_workload": {
+        "catalog": 1
+      },
+      "unready_pods_on_drain_nodes": [],
+      "blockers": [
+        {
+          "workload": "catalog",
+          "additional_disruptions": 1,
+          "allowed": null
+        }
+      ]
+    },
+    "focus": "Le interruzioni autorizzate derivano da uno snapshot e possono cambiare prima del drain effettivo."
+  },
+  {
+    "id": 39,
+    "slug": "configuration-parity-audit",
+    "title": "Configuration Parity Audit",
+    "pitch": "Confronta due configurazioni e restituisce i percorsi divergenti, applicando le eccezioni approvate senza esporre i valori.",
+    "role": "Release Engineer",
+    "function": "config_parity_audit",
+    "sample": {
+      "reference": {
+        "upstream": "checkout.internal",
+        "timeouts": {
+          "read_ms": 200,
+          "connect_ms": 40
+        },
+        "workers": 3
+      },
+      "candidate": {
+        "upstream": "checkout.preprod.internal",
+        "timeouts": {
+          "read_ms": 320,
+          "connect_ms": 40
+        },
+        "workers": 3
+      },
+      "allowed_difference_paths": [
+        "/upstream"
+      ]
+    },
+    "expected": {
+      "decision": "BLOCK",
+      "differences": [
+        {
+          "path": "/timeouts/read_ms",
+          "kind": "changed"
+        }
+      ],
+      "approved_differences": [
+        {
+          "path": "/upstream",
+          "kind": "changed"
+        }
+      ]
+    },
+    "edge": {
+      "reference": {
+        "limits": {
+          "cache/reads~daily": [
+            1,
+            2
+          ]
+        },
+        "produce": true
+      },
+      "candidate": {
+        "limits": {
+          "cache/reads~daily": [
+            2,
+            1
+          ]
+        },
+        "produce": 1,
+        "region": "eu-south"
+      },
+      "allowed_difference_paths": [
+        "/limits/cache~1reads~0daily",
+        "/region"
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "differences": [
+        {
+          "path": "/produce",
+          "kind": "changed"
+        }
+      ],
+      "approved_differences": [
+        {
+          "path": "/limits/cache~1reads~0daily",
+          "kind": "changed"
+        },
+        {
+          "path": "/region",
+          "kind": "added"
+        }
+      ]
+    },
+    "focus": "Gli array sono confrontati come valori interi, quindi il riordino di una lista equivalente per l'applicazione appare come deriva."
+  },
+  {
+    "id": 40,
+    "slug": "service-selector-audit",
+    "title": "Service Selector Audit",
+    "pitch": "Incrocia selettori, namespace e porte dei Service con i pod pronti e individua le porte senza endpoint.",
+    "role": "Platform Engineer",
+    "function": "service_selector_audit",
+    "sample": {
+      "services": [
+        {
+          "service": "catalog",
+          "namespace": "catalog-preprod",
+          "selector": {
+            "app": "catalog"
+          },
+          "ports": [
+            {
+              "name": "web",
+              "target_port": "http"
+            }
+          ]
+        },
+        {
+          "service": "catalog-metrics",
+          "namespace": "catalog-preprod",
+          "selector": {
+            "app": "catalog"
+          },
+          "ports": [
+            {
+              "name": "scrape",
+              "target_port": 9090
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "pod": "catalog-a",
+          "namespace": "catalog-preprod",
+          "labels": {
+            "app": "catalog"
+          },
+          "ready": true,
+          "ip": "10.0.0.21",
+          "ports": [
+            {
+              "name": "http",
+              "protocol": "TCP"
+            }
+          ]
+        },
+        {
+          "pod": "catalog-b",
+          "namespace": "catalog-preprod",
+          "labels": {
+            "app": "catalog"
+          },
+          "ready": false,
+          "ip": "10.0.0.22",
+          "ports": [
+            {
+              "name": "http",
+              "protocol": "TCP"
+            }
+          ]
+        },
+        {
+          "pod": "catalog-a",
+          "namespace": "catalog-prod",
+          "labels": {
+            "app": "catalog"
+          },
+          "ready": true,
+          "ip": "10.1.0.21",
+          "ports": [
+            {
+              "name": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "ports_without_endpoints": [],
+      "ports": [
+        {
+          "service": "catalog",
+          "port": "web",
+          "selected_pods": 2,
+          "ready_endpoints": [
+            "catalog-a"
+          ],
+          "namespace": "catalog-preprod"
+        },
+        {
+          "service": "catalog-metrics",
+          "port": "scrape",
+          "selected_pods": 2,
+          "ready_endpoints": [
+            "catalog-a"
+          ],
+          "namespace": "catalog-preprod"
+        }
+      ]
+    },
+    "edge": {
+      "services": [
+        {
+          "service": "catalog",
+          "namespace": "catalog-preprod",
+          "selector": {
+            "app": "catalog"
+          },
+          "ports": [
+            {
+              "name": "web",
+              "target_port": "http"
+            }
+          ]
+        }
+      ],
+      "pods": [
+        {
+          "pod": "catalog-a",
+          "namespace": "catalog-preprod",
+          "labels": {
+            "app": "catalog"
+          },
+          "ready": true,
+          "ip": "10.0.0.21",
+          "ports": [
+            {
+              "name": "http",
+              "protocol": "UDP"
+            }
+          ]
+        },
+        {
+          "pod": "catalog-a",
+          "namespace": "catalog-prod",
+          "labels": {
+            "app": "catalog"
+          },
+          "ready": true,
+          "ip": "10.1.0.21",
+          "ports": [
+            {
+              "name": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "ports_without_endpoints": [
+        "catalog-preprod/catalog/web"
+      ],
+      "ports": [
+        {
+          "service": "catalog",
+          "port": "web",
+          "selected_pods": 1,
+          "ready_endpoints": [],
+          "namespace": "catalog-preprod"
+        }
+      ]
+    },
+    "focus": "La corrispondenza di una porta numerica è dedotta dalla configurazione, mentre una sonda di rete serve per verificare l'ascolto reale."
+  },
+  {
+    "id": 41,
+    "slug": "deployment-resource-policy",
+    "title": "Deployment Resource Policy",
+    "pitch": "Verifica richieste e limiti dei container e calcola le risorse dichiarate da tutte le repliche rispetto al budget.",
+    "role": "Platform Engineer",
+    "function": "deployment_resource_policy",
+    "sample": {
+      "replicas": 3,
+      "allocation_budget": {
+        "cpu_m": 1200,
+        "memory_mib": 1024
+      },
+      "containers": [
+        {
+          "container": "checkout",
+          "request": {
+            "cpu_m": 300,
+            "memory_mib": 256
+          },
+          "limit": {
+            "cpu_m": 600,
+            "memory_mib": 512
+          }
+        },
+        {
+          "container": "proxy",
+          "request": {
+            "cpu_m": 100,
+            "memory_mib": 64
+          },
+          "limit": {
+            "cpu_m": 200,
+            "memory_mib": 128
+          }
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "total_declared_request": {
+        "cpu_m": 1200,
+        "memory_mib": 960
+      },
+      "over_budget": [],
+      "violations": []
+    },
+    "edge": {
+      "replicas": 2,
+      "allocation_budget": {
+        "cpu_m": 900,
+        "memory_mib": 1024
+      },
+      "containers": [
+        {
+          "container": "checkout",
+          "request": {
+            "cpu_m": 500
+          },
+          "limit": {
+            "cpu_m": 450,
+            "memory_mib": 512
+          }
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "total_declared_request": {
+        "cpu_m": 1000,
+        "memory_mib": 0
+      },
+      "over_budget": [
+        "cpu_m"
+      ],
+      "violations": [
+        {
+          "container": "checkout",
+          "resource": "cpu_m",
+          "cause": "limit_below_request"
+        },
+        {
+          "container": "checkout",
+          "resource": "memory_mib",
+          "cause": "request_missing"
+        }
+      ]
+    },
+    "focus": "Il budget riguarda le richieste dichiarate e non predice la memoria effettiva sotto carico."
+  },
+  {
+    "id": 42,
+    "slug": "feature-flag-promotion-audit",
+    "title": "Feature Flag Promotion Audit",
+    "pitch": "Controlla che un aumento di esposizione di un flag rispetti il passo massimo e abbia responsabile, approvazioni regionali e verifica QA.",
+    "role": "Release Engineer",
+    "function": "feature_flag_promotion",
+    "sample": {
+      "max_step_pct": 20,
+      "flags": [
+        {
+          "flag": "saved_cards",
+          "owner": "payments",
+          "current_pct": 5,
+          "target_pct": 25,
+          "qa_verified": true,
+          "target_regions": [
+            "eu-south"
+          ],
+          "approved_regions": [
+            "eu-south",
+            "eu-west"
+          ]
+        },
+        {
+          "flag": "legacy_tax",
+          "current_pct": 20,
+          "target_pct": 0,
+          "qa_verified": false,
+          "target_regions": [],
+          "approved_regions": []
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "flags": [
+        {
+          "flag": "legacy_tax",
+          "change_pct_points": -20,
+          "blockers": []
+        },
+        {
+          "flag": "saved_cards",
+          "change_pct_points": 20,
+          "blockers": []
+        }
+      ]
+    },
+    "edge": {
+      "max_step_pct": 20,
+      "flags": [
+        {
+          "flag": "saved_cards",
+          "owner": "",
+          "current_pct": 5,
+          "target_pct": 50,
+          "qa_verified": false,
+          "target_regions": [
+            "eu-south",
+            "ap-northeast"
+          ],
+          "approved_regions": [
+            "eu-south",
+            "eu-west"
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "flags": [
+        {
+          "flag": "saved_cards",
+          "change_pct_points": 45,
+          "blockers": [
+            "owner_missing",
+            "qa_evidence_missing",
+            "step_limit_exceeded",
+            "regions_unapproved"
+          ]
+        }
+      ]
+    },
+    "focus": "La percentuale è riferita alle regioni dichiarate, quindi il controllo richiede una corrispondenza affidabile tra regioni e segmenti del sistema dei flag."
+  },
+  {
+    "id": 43,
+    "slug": "preprod-environment-lease-planner",
+    "title": "Preprod Environment Lease Planner",
+    "pitch": "Pianifica richieste per un ambiente preprod condiviso con priorità, finestre disponibili e scadenze.",
+    "role": "QA Lead",
+    "function": "environment_lease_planner",
+    "sample": {
+      "existing": [
+        {
+          "id": "load-suite",
+          "start": "2026-12-03T11:00:00+01:00",
+          "end": "2026-12-03T11:30:00+01:00"
+        }
+      ],
+      "requests": [
+        {
+          "id": "billing-regression",
+          "priority": 1,
+          "earliest_start": "2026-12-03T09:30:00Z",
+          "latest_end": "2026-12-03T11:30:00Z",
+          "duration_minutes": 60
+        },
+        {
+          "id": "checkout-hotfix",
+          "priority": 2,
+          "earliest_start": "2026-12-03T09:30:00Z",
+          "latest_end": "2026-12-03T10:00:00Z",
+          "duration_minutes": 30
+        }
+      ]
+    },
+    "expected": {
+      "scheduled": [
+        {
+          "id": "checkout-hotfix",
+          "start": "2026-12-03T09:30:00Z",
+          "end": "2026-12-03T10:00:00Z"
+        },
+        {
+          "id": "billing-regression",
+          "start": "2026-12-03T10:30:00Z",
+          "end": "2026-12-03T11:30:00Z"
+        }
+      ],
+      "rejected": []
+    },
+    "edge": {
+      "existing": [],
+      "requests": [
+        {
+          "id": "wallet-smoke",
+          "priority": 5,
+          "earliest_start": "2026-12-03T09:00:00Z",
+          "latest_end": "2026-12-03T09:30:00Z",
+          "duration_minutes": 30
+        },
+        {
+          "id": "catalog-smoke",
+          "priority": 5,
+          "earliest_start": "2026-12-03T09:00:00Z",
+          "latest_end": "2026-12-03T10:00:00Z",
+          "duration_minutes": 45
+        }
+      ]
+    },
+    "edge_expected": {
+      "scheduled": [
+        {
+          "id": "wallet-smoke",
+          "start": "2026-12-03T09:00:00Z",
+          "end": "2026-12-03T09:30:00Z"
+        }
+      ],
+      "rejected": [
+        "catalog-smoke"
+      ]
+    },
+    "focus": "Un algoritmo greedy rende le assegnazioni prevedibili, con il costo di poter scartare combinazioni globalmente fattibili."
+  },
+  {
+    "id": 44,
+    "slug": "http-contract-compatibility",
+    "title": "HTTP Contract Compatibility",
+    "pitch": "Confronta operazioni HTTP normalizzate e segnala modifiche ai campi che possono interrompere i consumer esistenti.",
+    "role": "QA Automation Engineer",
+    "function": "api_contract_review",
+    "sample": {
+      "current": [
+        {
+          "operation": "POST /orders",
+          "request": {
+            "customer_id": {
+              "type": "string",
+              "required": true
+            },
+            "coupon": {
+              "type": "string",
+              "required": false
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            },
+            "status": {
+              "type": "string",
+              "required": true
+            }
+          }
+        },
+        {
+          "operation": "GET /orders/{id}",
+          "request": {
+            "id": {
+              "type": "string",
+              "required": true
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            }
+          }
+        }
+      ],
+      "proposed": [
+        {
+          "operation": "POST /orders",
+          "request": {
+            "customer_id": {
+              "type": "string",
+              "required": true
+            },
+            "coupon": {
+              "type": "string",
+              "required": false
+            },
+            "currency": {
+              "type": "string",
+              "required": true
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            },
+            "status": {
+              "type": "string",
+              "required": false
+            }
+          }
+        }
+      ]
+    },
+    "expected": {
+      "compatible": false,
+      "breaking": [
+        {
+          "operation": "GET /orders/{id}",
+          "field": null,
+          "cause": "operation_removed"
+        },
+        {
+          "operation": "POST /orders",
+          "field": "currency",
+          "cause": "required_request_field_added"
+        },
+        {
+          "operation": "POST /orders",
+          "field": "status",
+          "cause": "response_field_became_optional"
+        }
+      ],
+      "added_operations": []
+    },
+    "edge": {
+      "current": [
+        {
+          "operation": "POST /orders",
+          "request": {
+            "customer_id": {
+              "type": "string",
+              "required": true
+            },
+            "coupon": {
+              "type": "string",
+              "required": false
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            },
+            "status": {
+              "type": "string",
+              "required": true
+            }
+          }
+        }
+      ],
+      "proposed": [
+        {
+          "operation": "POST /orders",
+          "request": {
+            "customer_id": {
+              "type": "string",
+              "required": true
+            },
+            "coupon": {
+              "type": "string",
+              "required": false
+            },
+            "source": {
+              "type": "string",
+              "required": false
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            },
+            "status": {
+              "type": "string",
+              "required": true
+            }
+          }
+        },
+        {
+          "operation": "GET /orders/{id}",
+          "request": {
+            "id": {
+              "type": "string",
+              "required": true
+            }
+          },
+          "response": {
+            "order_id": {
+              "type": "string",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "edge_expected": {
+      "compatible": true,
+      "breaking": [],
+      "added_operations": [
+        "GET /orders/{id}"
+      ]
+    },
+    "focus": "Il modello confronta presenza, tipo e obbligatorietà, mentre vincoli come valori ammessi e formati richiedono una verifica più ricca."
+  },
+  {
+    "id": 45,
+    "slug": "database-migration-order-gate",
+    "title": "Database Migration Order Gate",
+    "pitch": "Controlla l'ordine di una migrazione e impedisce la rimozione dello schema precedente finché mancano le verifiche di rollout.",
+    "role": "Release Engineer",
+    "function": "migration_order_gate",
+    "sample": {
+      "applied_migrations": [
+        "001_add_order_state"
+      ],
+      "rollout_evidence": {
+        "backfill_verified": true,
+        "old_app_retired": true,
+        "rollback_window_closed": true
+      },
+      "planned": [
+        {
+          "migration": "001_add_order_state",
+          "phase": "expand",
+          "depends_on": []
+        },
+        {
+          "migration": "002_backfill_order_state",
+          "phase": "backfill",
+          "depends_on": [
+            "001_add_order_state"
+          ]
+        },
+        {
+          "migration": "003_drop_legacy_status",
+          "phase": "contract",
+          "depends_on": [
+            "002_backfill_order_state"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "executable_in_order": [
+        "002_backfill_order_state",
+        "003_drop_legacy_status"
+      ],
+      "already_applied": [
+        "001_add_order_state"
+      ],
+      "blockers": []
+    },
+    "edge": {
+      "applied_migrations": [],
+      "rollout_evidence": {
+        "backfill_verified": true,
+        "old_app_retired": false,
+        "rollback_window_closed": false
+      },
+      "planned": [
+        {
+          "migration": "003_drop_legacy_status",
+          "phase": "contract",
+          "depends_on": [
+            "002_backfill_order_state"
+          ]
+        },
+        {
+          "migration": "001_add_order_state",
+          "phase": "expand",
+          "depends_on": []
+        },
+        {
+          "migration": "002_backfill_order_state",
+          "phase": "backfill",
+          "depends_on": [
+            "001_add_order_state"
+          ]
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "executable_in_order": [
+        "001_add_order_state",
+        "002_backfill_order_state"
+      ],
+      "already_applied": [],
+      "blockers": [
+        {
+          "migration": "003_drop_legacy_status",
+          "missing_dependencies": [
+            "002_backfill_order_state"
+          ],
+          "missing_rollout_evidence": [
+            "old_app_retired",
+            "rollback_window_closed"
+          ]
+        }
+      ]
+    },
+    "focus": "Il controllo usa evidenze esplicite sulle fasi e non deduce gli effetti di una migrazione leggendo il codice SQL."
+  },
+  {
+    "id": 46,
+    "slug": "cache-origin-headroom",
+    "title": "Cache Origin Headroom",
+    "pitch": "Stima il carico all'origine con cache calda e fredda usando traffico e tasso di hit per route.",
+    "role": "Site Reliability Engineer",
+    "function": "cache_origin_headroom",
+    "sample": {
+      "origin_budget_rps": 850,
+      "routes": [
+        {
+          "route": "/catalog",
+          "traffic_rps": 4000,
+          "hit_rate_bps": 9500
+        },
+        {
+          "route": "/checkout",
+          "traffic_rps": 330,
+          "hit_rate_bps": 0
+        },
+        {
+          "route": "/search",
+          "traffic_rps": 900,
+          "hit_rate_bps": 8000
+        }
+      ]
+    },
+    "expected": {
+      "steady_origin_rps_ceil": 710,
+      "steady_headroom_rps_floor": 140,
+      "cold_origin_rps": 5230,
+      "steady_over_budget": false,
+      "cold_over_budget": true,
+      "origin_rps_by_route_ceil": {
+        "/catalog": 200,
+        "/checkout": 330,
+        "/search": 180
+      }
+    },
+    "edge": {
+      "origin_budget_rps": 3,
+      "routes": [
+        {
+          "route": "/deals",
+          "traffic_rps": 3,
+          "hit_rate_bps": 3333
+        },
+        {
+          "route": "/offers",
+          "traffic_rps": 3,
+          "hit_rate_bps": 6667
+        }
+      ]
+    },
+    "edge_expected": {
+      "steady_origin_rps_ceil": 3,
+      "steady_headroom_rps_floor": 0,
+      "cold_origin_rps": 6,
+      "steady_over_budget": false,
+      "cold_over_budget": true,
+      "origin_rps_by_route_ceil": {
+        "/deals": 3,
+        "/offers": 1
+      }
+    },
+    "focus": "Un profilo di traffico stazionario è utile per il dimensionamento iniziale e va completato con misure dei picchi."
+  },
+  {
+    "id": 47,
+    "slug": "regional-synthetic-quorum",
+    "title": "Regional Synthetic Quorum",
+    "pitch": "Verifica che il numero richiesto di regioni abbia una sonda sintetica positiva entro la finestra di freschezza.",
+    "role": "Site Reliability Engineer",
+    "function": "synthetic_regional_quorum",
+    "sample": {
+      "as_of": "2026-12-03T10:12:00Z",
+      "freshness_seconds": 120,
+      "regions": [
+        "eu-south",
+        "us-east",
+        "ap-northeast"
+      ],
+      "min_healthy_regions": 2,
+      "probes": [
+        {
+          "region": "eu-south",
+          "at": "2026-12-03T11:11:00+01:00",
+          "result": "PASS"
+        },
+        {
+          "region": "ap-northeast",
+          "at": "2026-12-03T10:10:00Z",
+          "result": "PASS"
+        },
+        {
+          "region": "us-east",
+          "at": "2026-12-03T10:10:35Z",
+          "result": "PASS"
+        },
+        {
+          "region": "us-east",
+          "at": "2026-12-03T10:11:05Z",
+          "result": "FAIL"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "healthy_regions": [
+        "ap-northeast",
+        "eu-south"
+      ],
+      "regions": {
+        "ap-northeast": "PASS",
+        "eu-south": "PASS",
+        "us-east": "FAIL"
+      }
+    },
+    "edge": {
+      "as_of": "2026-12-03T10:12:00Z",
+      "freshness_seconds": 120,
+      "regions": [
+        "eu-south",
+        "us-east",
+        "ap-northeast"
+      ],
+      "min_healthy_regions": 2,
+      "probes": [
+        {
+          "region": "eu-south",
+          "at": "2026-12-03T10:12:01Z",
+          "result": "PASS"
+        },
+        {
+          "region": "us-east",
+          "at": "2026-12-03T10:09:59Z",
+          "result": "PASS"
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "healthy_regions": [],
+      "regions": {
+        "ap-northeast": "MISSING",
+        "eu-south": "FUTURE",
+        "us-east": "STALE"
+      }
+    },
+    "focus": "Un quorum tollera un guasto regionale, mentre un servizio con requisiti locali può richiedere successo in ogni regione."
+  },
+  {
+    "id": 48,
+    "slug": "ci-queue-delay-report",
+    "title": "CI Queue Delay Report",
+    "pitch": "Riassume le attese dei job avviati e l'età di quelli ancora in coda per individuare i runner più congestionati.",
+    "role": "CI Engineer",
+    "function": "ci_queue_delay_report",
+    "sample": {
+      "as_of": "2026-12-03T10:10:00Z",
+      "slow_queue_threshold_seconds": 120,
+      "jobs": [
+        {
+          "id": "checkout-842",
+          "runner_label": "linux-x64",
+          "queued_at": "2026-12-03T10:00:00Z",
+          "started_at": "2026-12-03T10:01:00Z"
+        },
+        {
+          "id": "api-333",
+          "runner_label": "linux-x64",
+          "queued_at": "2026-12-03T10:00:00Z",
+          "started_at": "2026-12-03T10:03:00Z"
+        },
+        {
+          "id": "catalog-703",
+          "runner_label": "linux-x64",
+          "queued_at": "2026-12-03T10:03:00Z",
+          "started_at": "2026-12-03T10:04:35Z"
+        },
+        {
+          "id": "mobile-77",
+          "runner_label": "mac-arm64",
+          "queued_at": "2026-12-03T10:05:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "labels": [
+        {
+          "label": "linux-x64",
+          "started_jobs": 3,
+          "pending_jobs": 0,
+          "p50_seconds": 95.0,
+          "p95_seconds": 180.0,
+          "oldest_pending_seconds": null
+        },
+        {
+          "label": "mac-arm64",
+          "started_jobs": 0,
+          "pending_jobs": 1,
+          "p50_seconds": null,
+          "p95_seconds": null,
+          "oldest_pending_seconds": 300.0
+        }
+      ],
+      "slow_labels": [
+        "linux-x64",
+        "mac-arm64"
+      ]
+    },
+    "edge": {
+      "as_of": "2026-12-03T10:10:00Z",
+      "slow_queue_threshold_seconds": 120,
+      "jobs": [
+        {
+          "id": "mobile-81",
+          "runner_label": "mac-arm64",
+          "queued_at": "2026-12-03T11:08:00+01:00"
+        }
+      ]
+    },
+    "edge_expected": {
+      "labels": [
+        {
+          "label": "mac-arm64",
+          "started_jobs": 0,
+          "pending_jobs": 1,
+          "p50_seconds": null,
+          "p95_seconds": null,
+          "oldest_pending_seconds": 120.0
+        }
+      ],
+      "slow_labels": []
+    },
+    "focus": "Il percentile con nearest rank è riproducibile, ma con pochi job la stima del p95 può coincidere con il massimo."
+  },
+  {
+    "id": 49,
+    "slug": "release-note-coverage-audit",
+    "title": "Release Note Coverage Audit",
+    "pitch": "Collega i commit di prodotto ai ticket e controlla che ciascuno abbia una nota di release e una verifica QA.",
+    "role": "Release Coordinator",
+    "function": "release_note_coverage",
+    "sample": {
+      "commits": [
+        {
+          "sha": "d410a4c",
+          "scope": "product",
+          "issue": "PAY-842"
+        },
+        {
+          "sha": "3881bc0",
+          "scope": "product",
+          "issue": "PAY-842"
+        },
+        {
+          "sha": "86b61c8",
+          "scope": "internal"
+        }
+      ],
+      "issues": [
+        {
+          "id": "PAY-842",
+          "release_note": "Saved cards work for returning customers.",
+          "qa_result": "PASS"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "PASS",
+      "issues": [
+        {
+          "issue": "PAY-842",
+          "commits": [
+            "3881bc0",
+            "d410a4c"
+          ],
+          "gaps": []
+        }
+      ],
+      "unlinked_product_commits": [],
+      "internal_commits": [
+        "86b61c8"
+      ]
+    },
+    "edge": {
+      "commits": [
+        {
+          "sha": "81ac02b",
+          "scope": "product",
+          "issue": "SHIP-123"
+        },
+        {
+          "sha": "5c321df",
+          "scope": "product",
+          "issue": "CAT-903"
+        },
+        {
+          "sha": "5aa82cf",
+          "scope": "product"
+        }
+      ],
+      "issues": [
+        {
+          "id": "CAT-903",
+          "release_note": " ",
+          "qa_result": "WAITING"
+        }
+      ]
+    },
+    "edge_expected": {
+      "decision": "BLOCK",
+      "issues": [
+        {
+          "issue": "CAT-903",
+          "commits": [
+            "5c321df"
+          ],
+          "gaps": [
+            "release_note_missing",
+            "qa_evidence_missing"
+          ]
+        },
+        {
+          "issue": "SHIP-123",
+          "commits": [
+            "81ac02b"
+          ],
+          "gaps": [
+            "issue_record_missing"
+          ]
+        }
+      ],
+      "unlinked_product_commits": [
+        "5aa82cf"
+      ],
+      "internal_commits": []
+    },
+    "focus": "La copertura si basa sulla classificazione dei commit e dipende dall'accuratezza dei riferimenti ai ticket."
+  },
+  {
+    "id": 50,
+    "slug": "incident-timeline-reconstruction",
+    "title": "Incident Timeline Reconstruction",
+    "pitch": "Ordina gli eventi di un incidente e calcola durata d'impatto, tempo di rilevamento e tempo di presa in carico.",
+    "role": "Site Reliability Engineer",
+    "function": "incident_timeline",
+    "sample": {
+      "as_of": "2026-12-03T10:30:00Z",
+      "events": [
+        {
+          "event": "recovered",
+          "at": "2026-12-03T11:20:00+01:00"
+        },
+        {
+          "event": "detected",
+          "at": "2026-12-03T10:02:30Z"
+        },
+        {
+          "event": "impact_started",
+          "at": "2026-12-03T11:00:00+01:00"
+        },
+        {
+          "event": "acknowledged",
+          "at": "2026-12-03T10:03:15Z"
+        }
+      ]
+    },
+    "expected": {
+      "status": "RECOVERED",
+      "impact_seconds": 1200.0,
+      "detection_offset_seconds": 150.0,
+      "acknowledgement_seconds": 45.0,
+      "timeline": [
+        {
+          "event": "impact_started",
+          "at": "2026-12-03T10:00:00Z"
+        },
+        {
+          "event": "detected",
+          "at": "2026-12-03T10:02:30Z"
+        },
+        {
+          "event": "acknowledged",
+          "at": "2026-12-03T10:03:15Z"
+        },
+        {
+          "event": "recovered",
+          "at": "2026-12-03T10:20:00Z"
+        }
+      ]
+    },
+    "edge": {
+      "as_of": "2026-12-03T10:06:00Z",
+      "events": [
+        {
+          "event": "impact_started",
+          "at": "2026-12-03T10:00:00Z"
+        },
+        {
+          "event": "detected",
+          "at": "2026-12-03T09:59:30Z"
+        }
+      ]
+    },
+    "edge_expected": {
+      "status": "ONGOING",
+      "impact_seconds": 360.0,
+      "detection_offset_seconds": -30.0,
+      "acknowledgement_seconds": null,
+      "timeline": [
+        {
+          "event": "detected",
+          "at": "2026-12-03T09:59:30Z"
+        },
+        {
+          "event": "impact_started",
+          "at": "2026-12-03T10:00:00Z"
+        }
+      ]
+    },
+    "focus": "Una rilevazione anticipata produce uno scarto negativo rispetto all'inizio dell'impatto, utile per riconoscere gli alert preventivi."
+  }
+]

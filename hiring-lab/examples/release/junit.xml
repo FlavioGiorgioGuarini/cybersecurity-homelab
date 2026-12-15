@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="checkout smoke" tests="3" failures="0" errors="0" skipped="1">
+  <properties>
+    <property name="build_id" value="42" />
+    <property name="artifact_digest" value="sha256:abababababababababababababababababababababababababababababababab" />
+  </properties>
+  <testcase classname="checkout" name="quote preserves cents" />
+  <testcase classname="checkout" name="order id is stable" />
+  <testcase classname="checkout" name="physical printer"><skipped /></testcase>
+</testsuite>
