@@ -32,7 +32,7 @@ node tools/signal.mjs prompt soc-alert-triage --budget 650 --mode review --forma
 
 Edit the template to conform to your evidence. JSONL accepts one record per line. The CLI uses the same evaluator and field validation as the browser. The browser keeps uploaded records in memory. The prompt generator selects a short task and references, and labels its token count as an estimate. Generated files use new paths so existing notes stay intact.
 
-To serve the workspace on loopback for local use, run `python3 -m http.server --bind 127.0.0.1 --directory docs 8765` and open `http://127.0.0.1:8765`. Run `node tools/signal.mjs` in a terminal for the interactive menu. Set `SIGNAL_PORTRAIT_FILE` to a local ASCII portrait or place one at `~/.config/signal-homelab/portrait.txt`.
+To serve the workspace on loopback for local use, run `python3 -m http.server --bind 127.0.0.1 --directory docs 8765` and open http://127.0.0.1:8765. Run `node tools/signal.mjs` in a terminal for the interactive menu. Set `SIGNAL_PORTRAIT_FILE` to a local ASCII portrait or place one at `~/.config/signal-homelab/portrait.txt`.
 
 ## Verify
 
@@ -41,8 +41,8 @@ node --test tests/*.test.mjs
 node tools/signal.mjs run --all
 ```
 
-The workspace evaluates files you supply using documented deterministic rules. It produces an evidence report for analyst review. The original Python Suricata parser and its focused regression suite are in [`projects/cybersecurity-homelab`](projects/cybersecurity-homelab/).
+The workspace evaluates files you supply using documented deterministic rules. It produces an evidence report for analyst review. The original Python Suricata parser and its focused regression suite are in `projects/cybersecurity-homelab`.
 
 ## Copyright and license
 
-Copyright © 2026 **Flavio Giorgio Guarini**. The new workbench, CLI, original assets, documentation, and skills are available under the [MIT License](LICENSE). The earlier SIEM project retains its [project license](projects/cybersecurity-homelab/LICENSE).
+Copyright © 2026 Flavio Giorgio Guarini. All rights reserved. No copying, distribution, modification or commercial use without prior written authorization. See [LICENSE](LICENSE).
